@@ -58,13 +58,11 @@ class AuthRepository {
     } on AuthException catch (e) {
       return AuthResult(
         success: false,
-        errorMessageKey: 'error_title',
         rawMessage: e.message,
       );
     } catch (e) {
       return AuthResult(
         success: false,
-        errorMessageKey: 'error_title',
         rawMessage: e.toString(),
       );
     }
@@ -139,7 +137,6 @@ class AuthRepository {
     } catch (e) {
       return AuthResult(
         success: false,
-        errorMessageKey: 'error_title',
         rawMessage: e.toString(),
       );
     }

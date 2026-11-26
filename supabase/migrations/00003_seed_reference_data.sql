@@ -24,7 +24,8 @@ INSERT INTO public.locations (district, taluk, village, pincode) VALUES
 ('தஞ்சாவூர் (Thanjavur)', 'பாபநாசம் (Papanasam)', 'வழுத்தூர் (Vazhuthur)', '614210'),
 ('தஞ்சாவூர் (Thanjavur)', 'கும்பகோணம் (Kumbakonam)', 'தாராசுரம் (Darasuram)', '612702'),
 ('கோயம்புத்தூர் (Coimbatore)', 'பொள்ளாச்சி (Pollachi)', 'ஆனைமலை (Anaimalai)', '642104'),
-('ஈரோடு (Erode)', 'கோபிசெட்டிபாளையம் (Gobichettipalayam)', 'கொடிவேரி (Kodiveri)', '638454')
+('ஈரோடு (Erode)', 'கோபிசெட்டிபாளையம் (Gobichettipalayam)', 'கொடிவேரி (Kodiveri)', '638454'),
+('தூத்துக்குடி (Thoothukkudi)', 'கோவில்பட்டி (Kovilpatti)', 'இடைசெவல் (Idaiseval)', '628716')
 ON CONFLICT DO NOTHING;
 
 -- 3. OFFICIAL GOVERNMENT SCHEMES (Tamil Nadu Agriculture)

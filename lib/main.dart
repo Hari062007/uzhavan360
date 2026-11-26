@@ -22,8 +22,12 @@ void main() async {
         publishableKey: SupabaseConfig.supabaseAnonKey,
       );
     } catch (e) {
-      debugPrint('Supabase initialization error: $e');
+      debugPrint('Supabase initialization failed: $e');
     }
+  } else {
+    debugPrint(
+      'Supabase not initialized: Missing or default credentials in SupabaseConfig.',
+    );
   }
 
   runApp(const Uzhavan360App());
