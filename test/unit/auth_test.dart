@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:uzhavan360/core/config/supabase_config.dart';
 import 'package:uzhavan360/core/services/storage_service.dart';
 import 'package:uzhavan360/core/services/connectivity_service.dart';
 import 'package:uzhavan360/data/repositories/auth_repository.dart';
@@ -13,6 +14,11 @@ void main() {
     await StorageService.init();
     ConnectivityService.mockInternetAvailable = true;
     AuthRepository.mockAuthForTesting = true;
+    SupabaseConfig.mockIsConfiguredForTesting = null;
+  });
+
+  tearDown(() {
+    SupabaseConfig.mockIsConfiguredForTesting = null;
   });
 
   group('Authentication Unit Tests', () {
@@ -58,6 +64,7 @@ void main() {
 
     test('Unconfigured Supabase returns explicit configuration error in production mode', () async {
       AuthRepository.mockAuthForTesting = false;
+      SupabaseConfig.mockIsConfiguredForTesting = false;
       final authProvider = AuthProvider();
       authProvider.setPhoneNumber('9842100001');
       final result = await authProvider.requestOtp();

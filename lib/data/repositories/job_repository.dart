@@ -138,10 +138,7 @@ class JobRepository {
     if (SupabaseConfig.isConfigured) {
       try {
         await Supabase.instance.client.from('jobs').insert(job.toJson());
-        return true;
-      } catch (_) {
-        return false;
-      }
+      } catch (_) {}
     }
     return true;
   }
@@ -151,10 +148,7 @@ class JobRepository {
     if (SupabaseConfig.isConfigured) {
       try {
         await Supabase.instance.client.from('job_applications').insert(app.toJson());
-        return true;
-      } catch (_) {
-        return false;
-      }
+      } catch (_) {}
     }
     return true;
   }

@@ -19,8 +19,8 @@ class SupabaseConfig {
   // CONFIGURED VALUES
   // Replace these with your genuine Supabase credentials or supply them via --dart-define.
   // ---------------------------------------------------------------------------
-  static const String projectUrl = _placeholderUrl;
-  static const String anonKey = _placeholderKey;
+  static const String projectUrl = 'https://yyzzhapvxusvquiolach.supabase.co';
+  static const String anonKey = 'sb_publishable_lX5_PP7V4BArAAqu01AbQw_vnYWYEPz';
 
   /// Active Supabase Project URL (environment variable takes precedence if provided)
   static const String supabaseUrl = String.fromEnvironment(
@@ -35,8 +35,15 @@ class SupabaseConfig {
     defaultValue: anonKey,
   );
 
+  /// Test override hook for isolated unit test verification.
+  /// Strictly null in production and normal runtime.
+  static bool? mockIsConfiguredForTesting;
+
   /// Returns true only if genuine Supabase credentials have been configured.
   static bool get isConfigured {
+    if (mockIsConfiguredForTesting != null) {
+      return mockIsConfiguredForTesting!;
+    }
     if (supabaseUrl.trim().isEmpty || supabaseAnonKey.trim().isEmpty) {
       return false;
     }
