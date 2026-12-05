@@ -218,11 +218,15 @@ WITH CHECK (auth.uid() = worker_id);
 
 -- 10. RATINGS, NOTIFICATIONS, REPORTS RLS
 ALTER TABLE public.ratings ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Authenticated users can view ratings" ON public.ratings;
 CREATE POLICY "Authenticated users can view ratings" ON public.ratings FOR SELECT TO authenticated USING (true);
+DROP POLICY IF EXISTS "Users can create own ratings" ON public.ratings;
 CREATE POLICY "Users can create own ratings" ON public.ratings FOR INSERT TO authenticated WITH CHECK (auth.uid() = reviewer_id);
 
 ALTER TABLE public.notifications ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Users can manage own notifications" ON public.notifications;
 CREATE POLICY "Users can manage own notifications" ON public.notifications FOR ALL TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
 
 ALTER TABLE public.reports ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Users can create and view own reports" ON public.reports;
 CREATE POLICY "Users can create and view own reports" ON public.reports FOR ALL TO authenticated USING (auth.uid() = reporter_id) WITH CHECK (auth.uid() = reporter_id);

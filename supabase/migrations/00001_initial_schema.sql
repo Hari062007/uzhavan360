@@ -6,6 +6,67 @@
 
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
+-- 0. UPGRADE GUARD: Remove legacy v1 prototype tables (Panchayat / old schema)
+-- safely without touching data once the clean v2 13-table schema is in place.
+DO $$
+BEGIN
+    DROP TABLE IF EXISTS public.official_verification_requests CASCADE;
+    DROP TABLE IF EXISTS public.assistance_requests CASCADE;
+    DROP TABLE IF EXISTS public.adviser_profiles CASCADE;
+    DROP TABLE IF EXISTS public.village_complaints CASCADE;
+    DROP TABLE IF EXISTS public.public_fund_records CASCADE;
+    DROP TABLE IF EXISTS public.gram_sabha_meetings CASCADE;
+    DROP TABLE IF EXISTS public.village_announcements CASCADE;
+    DROP TABLE IF EXISTS public.scheme_bookmarks CASCADE;
+    DROP TABLE IF EXISTS public.government_schemes CASCADE;
+    DROP TABLE IF EXISTS public.crop_transactions CASCADE;
+    DROP TABLE IF EXISTS public.crop_price_listings CASCADE;
+    DROP TABLE IF EXISTS public.crops CASCADE;
+
+    IF EXISTS (
+        SELECT 1 FROM information_schema.tables
+        WHERE table_schema = 'public' AND table_name = 'locations'
+    ) AND NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = 'public' AND table_name = 'locations' AND column_name = 'country'
+    ) THEN
+        DROP TABLE public.locations CASCADE;
+    END IF;
+
+    IF EXISTS (
+        SELECT 1 FROM information_schema.tables
+        WHERE table_schema = 'public' AND table_name = 'jobs'
+    ) AND NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = 'public' AND table_name = 'jobs' AND column_name = 'owner_id'
+    ) THEN
+        DROP TABLE IF EXISTS public.job_applications CASCADE;
+        DROP TABLE public.jobs CASCADE;
+    END IF;
+
+    IF EXISTS (
+        SELECT 1 FROM information_schema.tables
+        WHERE table_schema = 'public' AND table_name = 'job_applications'
+    ) AND NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = 'public' AND table_name = 'job_applications' AND column_name = 'application_type'
+    ) THEN
+        DROP TABLE public.job_applications CASCADE;
+    END IF;
+
+    IF EXISTS (
+        SELECT 1 FROM information_schema.tables
+        WHERE table_schema = 'public' AND table_name = 'user_roles'
+    ) AND NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = 'public' AND table_name = 'user_roles' AND column_name = 'is_active'
+    ) THEN
+        DROP TABLE public.user_roles CASCADE;
+    END IF;
+
+    DROP TABLE IF EXISTS public.profiles CASCADE;
+END $$;
+
 -- 1. USERS TABLE
 CREATE TABLE IF NOT EXISTS public.users (
     id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
