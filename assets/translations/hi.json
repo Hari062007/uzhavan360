@@ -1,0 +1,57 @@
+{
+  "app_name": "UZHAVAN360",
+  "app_name_tamil": "உழவன்360",
+  "app_tagline": "कृषि बाजार और रोजगार मंच",
+  "welcome": "नमस्ते!",
+  "continue_btn": "आगे बढ़ें",
+  "save_btn": "सहेजें",
+  "submit_btn": "जमा करें",
+  "cancel_btn": "रद्द करें",
+  "retry_btn": "पुनः प्रयास करें",
+  "back_btn": "पीछे",
+  "loading": "लोड हो रहा है...",
+  "error_title": "एक त्रुटि हुई",
+  "network_error": "इंटरनेट कनेक्शन नहीं है। कृपया नेटवर्क जांचें और पुनः प्रयास करें।",
+  "backend_not_configured": "बैकएंड सेटिंग्स अधूरी हैं।",
+  "select_language": "भाषा चुनें",
+  "choose_language_sub": "अपनी पसंदीदा भाषा चुनें",
+  "voice_lang_instruction": "उझवन360 में आपका स्वागत है। आगे बढ़ने के लिए अपनी भाषा चुनें।",
+  "voice_assistant_label": "वॉयस सहायक",
+  "voice_assistant_on": "वॉयस सहायता चालू है",
+  "voice_assistant_off": "वॉयस सहायता बंद है",
+
+  "role_trader": "व्यापारी",
+  "role_owner": "भूमि मालिक",
+  "role_worker": "श्रमिक",
+
+  "nav_home": "होम",
+  "nav_prices": "कीमतें",
+  "nav_jobs": "कार्य",
+  "nav_profile": "प्रोफ़ाइल",
+
+  "empty_trader_prices": "अभी तक कोई कीमत दर्ज नहीं की गई है।",
+  "empty_owner_jobs": "अभी तक कोई कार्य पोस्ट नहीं किया गया है।",
+  "empty_worker_jobs": "अभी कोई कार्य अवसर उपलब्ध नहीं है।",
+  "empty_market_prices": "अभी तक किसी व्यापारी ने कीमत दर्ज नहीं की है।",
+  "empty_my_applications": "आपने अभी तक आवेदन नहीं किया है।",
+
+  "trader_add_price": "फसल कीमत जोड़ें",
+  "trader_my_prices": "मेरी कीमतें",
+  "trader_price_history": "कीमत इतिहास",
+  "trader_competitor_prices": "अन्य व्यापारियों की कीमतें",
+
+  "owner_trader_prices": "व्यापारी कीमतें",
+  "owner_create_job": "कार्य पोस्ट करें",
+  "owner_my_jobs": "मेरे कार्य",
+  "owner_applicants": "आवेदक",
+  "owner_free_workers": "उपलब्ध श्रमिक",
+
+  "worker_market_prices": "बाजार कीमतें",
+  "worker_job_opportunities": "कार्य अवसर",
+  "worker_im_free": "मैं उपलब्ध हूँ",
+  "worker_my_applications": "मेरे आवेदन",
+
+  "phase_1_banner": "मुख्य ढांचा तैयार है",
+  "no_sample_data_badge": "कोई नमूना डेटा नहीं • लाइव डेटाबेस",
+  "change_language": "भाषा बदलें"
+}

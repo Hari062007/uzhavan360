@@ -1,0 +1,57 @@
+{
+  "app_name": "UZHAVAN360",
+  "app_name_tamil": "உழவன்360",
+  "app_tagline": "കാർഷിക വിപണിയും തൊഴിൽ വേദിയും",
+  "welcome": "നമസ്കാരം!",
+  "continue_btn": "തുടരുക",
+  "save_btn": "സേവ് ചെയ്യുക",
+  "submit_btn": "സമർപ്പിക്കുക",
+  "cancel_btn": "റദ്ദാക്കുക",
+  "retry_btn": "വീണ്ടും ശ്രമിക്കുക",
+  "back_btn": "തിരികെ",
+  "loading": "ലോഡ് ചെയ്യുന്നു...",
+  "error_title": "ഒരു പിശക് സംഭവിച്ചു",
+  "network_error": "ഇന്റർനെറ്റ് കണക്ഷനില്ല. ദയവായി പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.",
+  "backend_not_configured": "ബാക്കെൻഡ് ക്രമീകരണങ്ങൾ പൂർണ്ണമല്ല.",
+  "select_language": "ഭാഷ തിരഞ്ഞെടുക്കുക",
+  "choose_language_sub": "നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഭാഷ തിരഞ്ഞെടുക്കുക",
+  "voice_lang_instruction": "ഉഴവൻ360-ലേക്ക് സ്വാഗതം. തുടരാൻ നിങ്ങളുടെ ഭാഷ തിരഞ്ഞെടുക്കുക.",
+  "voice_assistant_label": "ശബ്ദ സഹായി",
+  "voice_assistant_on": "ശബ്ദ സഹായി സജ്ജമാണ്",
+  "voice_assistant_off": "ശബ്ദ സഹായി നിർത്തിയിരിക്കുന്നു",
+
+  "role_trader": "വ്യാപാരി",
+  "role_owner": "ഭൂവുടമ",
+  "role_worker": "തൊഴിലാളി",
+
+  "nav_home": "ഹോം",
+  "nav_prices": "വിലകൾ",
+  "nav_jobs": "ജോലികൾ",
+  "nav_profile": "പ്രൊഫൈൽ",
+
+  "empty_trader_prices": "ഇതുവരെ വില രേഖപ്പെടുത്തിയിട്ടില്ല.",
+  "empty_owner_jobs": "ഇതുവരെ ജോലികൾ നൽകിയിട്ടില്ല.",
+  "empty_worker_jobs": "നിലവിൽ ജോലി അവസരങ്ങളില്ല.",
+  "empty_market_prices": "ഇതുവരെ ആരും വില രേഖപ്പെടുത്തിയിട്ടില്ല.",
+  "empty_my_applications": "നിങ്ങൾ ഇതുവരെ അപേക്ഷിച്ചിട്ടില്ല.",
+
+  "trader_add_price": "വിള വില ചേർക്കുക",
+  "trader_my_prices": "എന്റെ വിലകൾ",
+  "trader_price_history": "വില ചരിത്രം",
+  "trader_competitor_prices": "മറ്റ് വ്യാപാരി വിലകൾ",
+
+  "owner_trader_prices": "വ്യാപാരി വിലകൾ",
+  "owner_create_job": "ജോലി നൽകുക",
+  "owner_my_jobs": "എന്റെ ജോലികൾ",
+  "owner_applicants": "അപേക്ഷകർ",
+  "owner_free_workers": "ലഭ്യമായ തൊഴിലാളികൾ",
+
+  "worker_market_prices": "വിപണി വിലകൾ",
+  "worker_job_opportunities": "തൊഴിൽ അവസരങ്ങൾ",
+  "worker_im_free": "ഞാൻ ലഭ്യമാണ്",
+  "worker_my_applications": "എന്റെ അപേക്ഷകൾ",
+
+  "phase_1_banner": "അടിസ്ഥാന ഘടന തയ്യാർ",
+  "no_sample_data_badge": "സാമ്പിൾ ഡാറ്റ ഇല്ല • തത്സമയ ഡാറ്റാബേസ്",
+  "change_language": "ഭാഷ മാറ്റുക"
+}

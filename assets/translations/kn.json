@@ -1,0 +1,57 @@
+{
+  "app_name": "UZHAVAN360",
+  "app_name_tamil": "உழவன்360",
+  "app_tagline": "ಕೃಷಿ ಮಾರುಕಟ್ಟೆ ಮತ್ತು ಉದ್ಯೋಗ ವೇದಿಕೆ",
+  "welcome": "ನಮಸ್ಕಾರ!",
+  "continue_btn": "ಮುಂದುವರಿಸಿ",
+  "save_btn": "ಉಳಿಸಿ",
+  "submit_btn": "ಸಲ್ಲಿಸಿ",
+  "cancel_btn": "ರದ್ದುಮಾಡಿ",
+  "retry_btn": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
+  "back_btn": "ಹಿಂದಕ್ಕೆ",
+  "loading": "ಲೋಡ್ ಆಗುತ್ತಿದೆ...",
+  "error_title": "ದೋಷ ಸಂಭವಿಸಿದೆ",
+  "network_error": "ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕವಿಲ್ಲ. ದಯವಿಟ್ಟು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "backend_not_configured": "ಬ್ಯಾಕೆಂಡ್ ಸೆಟ್ಟಿಂಗ್ ಪೂರ್ಣಗೊಂಡಿಲ್ಲ.",
+  "select_language": "ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+  "choose_language_sub": "ನಿಮ್ಮ ಆದ್ಯತೆಯ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+  "voice_lang_instruction": "ಉಳವನ್360 ಗೆ ಸ್ವಾಗತ. ಮುಂದುವರಿಯಲು ನಿಮ್ಮ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+  "voice_assistant_label": "ಧ್ವನಿ ಸಹಾಯಕ",
+  "voice_assistant_on": "ಧ್ವನಿ ಸಹಾಯ ಆನ್ ಆಗಿದೆ",
+  "voice_assistant_off": "ಧ್ವನಿ ಸಹಾಯ ಆಫ್ ಆಗಿದೆ",
+
+  "role_trader": "ವ್ಯಾಪಾರಿ",
+  "role_owner": "ಭೂ ಮಾಲೀಕ",
+  "role_worker": "ಕಾರ್ಮಿಕ",
+
+  "nav_home": "ಮುಖಪುಟ",
+  "nav_prices": "ಬೆಲೆಗಳು",
+  "nav_jobs": "ಕೆಲಸಗಳು",
+  "nav_profile": "ಪ್ರೊಫೈಲ್",
+
+  "empty_trader_prices": "ಇನ್ನೂ ಬೆಲೆ ದಾಖಲಿಸಿಲ್ಲ.",
+  "empty_owner_jobs": "ಇನ್ನೂ ಕೆಲಸ ಪ್ರಕಟಿಸಿಲ್ಲ.",
+  "empty_worker_jobs": "ಪ್ರಸ್ತುತ ಕೆಲಸದ ಅವಕಾಶಗಳಿಲ್ಲ.",
+  "empty_market_prices": "ಇನ್ನೂ ಯಾರೂ ಬೆಲೆ ದಾಖಲಿಸಿಲ್ಲ.",
+  "empty_my_applications": "ನೀವು ಇನ್ನೂ ಅರ್ಜಿ ಸಲ್ಲಿಸಿಲ್ಲ.",
+
+  "trader_add_price": "ಬೆಳೆ ಬೆಲೆ ಸೇರಿಸಿ",
+  "trader_my_prices": "ನನ್ನ ಬೆಲೆಗಳು",
+  "trader_price_history": "ಬೆಲೆ ಇತಿಹಾಸ",
+  "trader_competitor_prices": "ಇತರ ವ್ಯಾಪಾರಿಗಳ ಬೆಲೆಗಳು",
+
+  "owner_trader_prices": "ವ್ಯಾಪಾರಿ ಬೆಲೆಗಳು",
+  "owner_create_job": "ಕೆಲಸ ಪ್ರಕಟಿಸಿ",
+  "owner_my_jobs": "ನನ್ನ ಕೆಲಸಗಳು",
+  "owner_applicants": "ಅರ್ಜಿದಾರರು",
+  "owner_free_workers": "ಲಭ್ಯವಿರುವ ಕಾರ್ಮಿಕರು",
+
+  "worker_market_prices": "ಮಾರುಕಟ್ಟೆ ಬೆಲೆಗಳು",
+  "worker_job_opportunities": "ಕೆಲಸದ ಅವಕಾಶಗಳು",
+  "worker_im_free": "ನಾನು ಲಭ್ಯವಿದ್ದೇನೆ",
+  "worker_my_applications": "ನನ್ನ ಅರ್ಜಿಗಳು",
+
+  "phase_1_banner": "ಮೂಲ ರಚನೆ ಸಿದ್ಧವಾಗಿದೆ",
+  "no_sample_data_badge": "ಮಾದರಿ ಡೇಟಾ ಇಲ್ಲ • ನೇರ ಡೇಟಾಬೇಸ್",
+  "change_language": "ಭಾಷೆ ಬದಲಿಸಿ"
+}

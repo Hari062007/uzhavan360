@@ -1,0 +1,57 @@
+{
+  "app_name": "UZHAVAN360",
+  "app_name_tamil": "உழவன்360",
+  "app_tagline": "వ్యవసాయ మార్కెట్ & ఉపాధి వేదిక",
+  "welcome": "నమస్కారం!",
+  "continue_btn": "కొనసాగించు",
+  "save_btn": "సేవ్ చేయి",
+  "submit_btn": "సమర్పించు",
+  "cancel_btn": "రద్దు చేయి",
+  "retry_btn": "మళ్ళీ ప్రయత్నించండి",
+  "back_btn": "వెనక్కి",
+  "loading": "లోడ్ అవుతోంది...",
+  "error_title": "లోపం జరిగింది",
+  "network_error": "ఇంటర్నెట్ కనెక్షన్ లేదు. దయచేసి తనిఖీ చేసి మళ్ళీ ప్రయత్నించండి.",
+  "backend_not_configured": "బ్యాకెండ్ సెట్టింగ్‌లు అసంపూర్ణంగా ఉన్నాయి.",
+  "select_language": "భాషను ఎంచుకోండి",
+  "choose_language_sub": "మీరు ఉపయోగించాలనుకుంటున్న భాషను ఎంచుకోండి",
+  "voice_lang_instruction": "ఉజవన్360 కు స్వాగతం. కొనసాగడానికి మీ భాషను ఎంచుకోండి.",
+  "voice_assistant_label": "వాయిస్ సహాయకుడు",
+  "voice_assistant_on": "వాయిస్ సహాయం ఆన్‌లో ఉంది",
+  "voice_assistant_off": "వాయిస్ సహాయం ఆఫ్‌లో ఉంది",
+
+  "role_trader": "వ్యాపారి",
+  "role_owner": "భూ యజమాని",
+  "role_worker": "కార్మికుడు",
+
+  "nav_home": "హోమ్",
+  "nav_prices": "ధరలు",
+  "nav_jobs": "ఉద్యోగాలు",
+  "nav_profile": "ప్రొఫైల్",
+
+  "empty_trader_prices": "ఇంకా ధర నమోదు చేయలేదు.",
+  "empty_owner_jobs": "ఇంకా పని పోస్ట్ చేయలేదు.",
+  "empty_worker_jobs": "ప్రస్తుతం పని అవకాశాలు లేవు.",
+  "empty_market_prices": "ఇంకా ఎవరూ ధర నమోదు చేయలేదు.",
+  "empty_my_applications": "మీరు ఇంకా దరఖాస్తు చేయలేదు.",
+
+  "trader_add_price": "పంట ధర జోడించు",
+  "trader_my_prices": "నా ధరలు",
+  "trader_price_history": "ధరల చరిత్ర",
+  "trader_competitor_prices": "ఇతర వ్యాపారుల ధరలు",
+
+  "owner_trader_prices": "వ్యాపారి ధరలు",
+  "owner_create_job": "పని పోస్ట్ చేయి",
+  "owner_my_jobs": "నా పనులు",
+  "owner_applicants": "దరఖాస్తుదారులు",
+  "owner_free_workers": "ఖాళీ కార్మికులు",
+
+  "worker_market_prices": "మార్కెట్ ధరలు",
+  "worker_job_opportunities": "పని అవకాశాలు",
+  "worker_im_free": "నేను ఖాళీగా ఉన్నాను",
+  "worker_my_applications": "నా దరఖాస్తులు",
+
+  "phase_1_banner": "ప్రధాన నిర్మాణం సిద్ధంగా ఉంది",
+  "no_sample_data_badge": "నమూనా డేటా లేదు • లైవ్ డేటాబేస్",
+  "change_language": "భాష మార్చు"
+}

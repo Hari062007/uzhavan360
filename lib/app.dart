@@ -1,57 +1,35 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:provider/provider.dart';
-import 'core/theme/app_theme.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'core/config/app_config.dart';
 import 'core/localization/app_localizations.dart';
-import 'state/locale_provider.dart';
-import 'state/auth_provider.dart';
-import 'state/profile_provider.dart';
-import 'state/job_provider.dart';
-import 'state/crop_price_provider.dart';
-import 'state/scheme_provider.dart';
-import 'state/panchayat_provider.dart';
-import 'state/weather_provider.dart';
-import 'ui/screens/splash/splash_screen.dart';
+import 'core/localization/locale_provider.dart';
+import 'core/localization/supported_languages.dart';
+import 'core/theme/app_theme.dart';
+import 'features/onboarding/presentation/splash_screen.dart';
 
-class Uzhavan360App extends StatelessWidget {
-  const Uzhavan360App({super.key});
+class Uzhavan360App extends ConsumerWidget {
+  final Widget? homeOverride;
+
+  const Uzhavan360App({super.key, this.homeOverride});
 
   @override
-  Widget build(BuildContext context) {
-    return MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (_) => LocaleProvider()),
-        ChangeNotifierProvider(create: (_) => AuthProvider()),
-        ChangeNotifierProvider(create: (_) => ProfileProvider()),
-        ChangeNotifierProvider(create: (_) => JobProvider()),
-        ChangeNotifierProvider(create: (_) => CropPriceProvider()),
-        ChangeNotifierProvider(create: (_) => SchemeProvider()),
-        ChangeNotifierProvider(create: (_) => PanchayatProvider()),
-        ChangeNotifierProvider(create: (_) => WeatherProvider()),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final currentLocale = ref.watch(localeProvider);
+
+    return MaterialApp(
+      title: AppConfig.appName,
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.lightTheme,
+      locale: currentLocale,
+      supportedLocales: SupportedLanguages.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
       ],
-      child: Consumer<LocaleProvider>(
-        builder: (context, localeProv, _) {
-          return MaterialApp(
-            title: 'UZHAVAN360',
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.lightTheme,
-            locale: localeProv.locale,
-            supportedLocales: const [
-              Locale('ta', 'IN'),
-              Locale('ta'),
-              Locale('en', 'IN'),
-              Locale('en'),
-            ],
-            localizationsDelegates: const [
-              AppLocalizations.delegate,
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
-            home: const SplashScreen(),
-          );
-        },
-      ),
+      home: homeOverride ?? const SplashScreen(),
     );
   }
 }
