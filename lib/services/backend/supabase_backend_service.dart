@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/config/supabase_config.dart';
@@ -25,6 +26,30 @@ class SupabaseBackendService implements BackendService {
       return Supabase.instance.client.auth.currentUser?.id;
     } catch (_) {
       return null;
+    }
+  }
+
+  @override
+  String? get currentUserEmail {
+    if (!_initialized) return null;
+    try {
+      return Supabase.instance.client.auth.currentUser?.email;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  Future<bool> checkServerReachable() async {
+    if (!isConfigured) return false;
+    try {
+      final host = Uri.parse(SupabaseConfig.supabaseUrl).host;
+      if (host.isEmpty) return false;
+      final res = await InternetAddress.lookup(host)
+          .timeout(const Duration(seconds: 4));
+      return res.isNotEmpty && res.first.rawAddress.isNotEmpty;
+    } catch (_) {
+      return false;
     }
   }
 

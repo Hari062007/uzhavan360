@@ -1,242 +1,228 @@
 -- ====================================================================
--- UZHAVAN360 Database Security & Row Level Security (RLS) Policies
--- Migration 00002
+-- UZHAVAN360 Row Level Security (RLS) Policies (Migration 00002)
 -- ====================================================================
 
--- 1. PROFILES RLS
-ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+-- 1. USERS RLS
+ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Public profiles are viewable by authenticated users"
-ON public.profiles FOR SELECT
+DROP POLICY IF EXISTS "Users can view authenticated profiles without exposing unconsented phone" ON public.users;
+CREATE POLICY "Users can view authenticated profiles"
+ON public.users FOR SELECT
 TO authenticated
 USING (true);
 
-CREATE POLICY "Users can insert their own profile"
-ON public.profiles FOR INSERT
+DROP POLICY IF EXISTS "Users can insert own profile" ON public.users;
+CREATE POLICY "Users can insert own profile"
+ON public.users FOR INSERT
 TO authenticated
 WITH CHECK (auth.uid() = id);
 
-CREATE POLICY "Users can update their own profile"
-ON public.profiles FOR UPDATE
+DROP POLICY IF EXISTS "Users can update own profile" ON public.users;
+CREATE POLICY "Users can update own profile"
+ON public.users FOR UPDATE
 TO authenticated
 USING (auth.uid() = id)
-WITH CHECK (
-    auth.uid() = id AND
-    -- Prevent users from self-elevating their official status!
-    is_official_verified = (SELECT is_official_verified FROM public.profiles WHERE id = auth.uid())
-);
+WITH CHECK (auth.uid() = id);
 
 -- 2. USER ROLES RLS
 ALTER TABLE public.user_roles ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Users can view their own roles"
+DROP POLICY IF EXISTS "Users can view own roles" ON public.user_roles;
+CREATE POLICY "Users can view own roles"
 ON public.user_roles FOR SELECT
 TO authenticated
 USING (auth.uid() = user_id);
 
-CREATE POLICY "Users can assign basic roles to themselves"
-ON public.user_roles FOR INSERT
+DROP POLICY IF EXISTS "Users can manage own roles" ON public.user_roles;
+CREATE POLICY "Users can manage own roles"
+ON public.user_roles FOR ALL
+TO authenticated
+USING (auth.uid() = user_id)
+WITH CHECK (auth.uid() = user_id AND role IN ('trader', 'owner', 'worker'));
+
+-- 3. LOCATIONS MASTER RLS (Read-only for everyone)
+ALTER TABLE public.locations ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Locations are readable by authenticated and anon users" ON public.locations;
+CREATE POLICY "Locations are readable by all users"
+ON public.locations FOR SELECT
+TO anon, authenticated
+USING (true);
+
+-- 4. TRADER PROFILES RLS
+ALTER TABLE public.trader_profiles ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Trader profiles readable by authenticated users" ON public.trader_profiles;
+CREATE POLICY "Trader profiles readable by authenticated users"
+ON public.trader_profiles FOR SELECT
+TO authenticated
+USING (true);
+
+DROP POLICY IF EXISTS "Traders manage own trader profile" ON public.trader_profiles;
+CREATE POLICY "Traders manage own trader profile"
+ON public.trader_profiles FOR ALL
+TO authenticated
+USING (auth.uid() = user_id)
+WITH CHECK (auth.uid() = user_id);
+
+-- 5. CROP PRICES RLS (Only Traders insert/update/delete; Owner & Worker read-only)
+ALTER TABLE public.crop_prices ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Authenticated users can read crop prices" ON public.crop_prices;
+CREATE POLICY "Authenticated users can read crop prices"
+ON public.crop_prices FOR SELECT
+TO authenticated
+USING (true);
+
+DROP POLICY IF EXISTS "Only Traders can insert crop prices" ON public.crop_prices;
+CREATE POLICY "Only Traders can insert crop prices"
+ON public.crop_prices FOR INSERT
 TO authenticated
 WITH CHECK (
-    auth.uid() = user_id AND
-    role IN ('worker', 'landowner', 'trader') AND
-    is_verified = FALSE
+    auth.uid() = trader_id AND
+    EXISTS (
+        SELECT 1 FROM public.user_roles
+        WHERE user_id = auth.uid() AND role = 'trader' AND is_active = TRUE
+    )
 );
 
-CREATE POLICY "Panchayat Official role request insertion"
-ON public.user_roles FOR INSERT
+DROP POLICY IF EXISTS "Only Traders can update own crop prices" ON public.crop_prices;
+CREATE POLICY "Only Traders can update own crop prices"
+ON public.crop_prices FOR UPDATE
 TO authenticated
-WITH CHECK (
-    auth.uid() = user_id AND
-    role = 'panchayat_official' AND
-    is_verified = FALSE -- Must remain unverified until audited
-);
+USING (auth.uid() = trader_id)
+WITH CHECK (auth.uid() = trader_id);
 
--- 3. JOBS RLS
+DROP POLICY IF EXISTS "Only Traders can delete own crop prices" ON public.crop_prices;
+CREATE POLICY "Only Traders can delete own crop prices"
+ON public.crop_prices FOR DELETE
+TO authenticated
+USING (auth.uid() = trader_id);
+
+-- 6. PRICE HISTORY RLS
+ALTER TABLE public.price_history ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Authenticated users can read price history" ON public.price_history;
+CREATE POLICY "Authenticated users can read price history"
+ON public.price_history FOR SELECT
+TO authenticated
+USING (true);
+
+DROP POLICY IF EXISTS "Traders insert own price history" ON public.price_history;
+CREATE POLICY "Traders insert own price history"
+ON public.price_history FOR INSERT
+TO authenticated
+WITH CHECK (auth.uid() = trader_id);
+
+-- 7. JOBS RLS
 ALTER TABLE public.jobs ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Anyone authenticated can view active jobs"
+DROP POLICY IF EXISTS "Authenticated users can view jobs" ON public.jobs;
+CREATE POLICY "Authenticated users can view jobs"
 ON public.jobs FOR SELECT
 TO authenticated
 USING (true);
 
-CREATE POLICY "Landowners/Employers can create jobs"
+DROP POLICY IF EXISTS "Owners can create jobs" ON public.jobs;
+CREATE POLICY "Owners can create jobs"
 ON public.jobs FOR INSERT
 TO authenticated
 WITH CHECK (
-    auth.uid() = employer_id AND
+    auth.uid() = owner_id AND
     EXISTS (
         SELECT 1 FROM public.user_roles
-        WHERE user_id = auth.uid() AND role IN ('landowner', 'worker')
+        WHERE user_id = auth.uid() AND role = 'owner' AND is_active = TRUE
     )
 );
 
-CREATE POLICY "Employers can update their own jobs"
+DROP POLICY IF EXISTS "Owners can update own jobs" ON public.jobs;
+CREATE POLICY "Owners can update own jobs"
 ON public.jobs FOR UPDATE
 TO authenticated
-USING (auth.uid() = employer_id);
+USING (auth.uid() = owner_id);
 
-CREATE POLICY "Employers can delete their own jobs"
+DROP POLICY IF EXISTS "Owners can delete own jobs" ON public.jobs;
+CREATE POLICY "Owners can delete own jobs"
 ON public.jobs FOR DELETE
 TO authenticated
-USING (auth.uid() = employer_id);
+USING (auth.uid() = owner_id);
 
--- 4. JOB APPLICATIONS RLS
+-- 8. GROUPS & JOB APPLICATIONS RLS
+ALTER TABLE public.groups ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Authenticated users can view groups" ON public.groups;
+CREATE POLICY "Authenticated users can view groups"
+ON public.groups FOR SELECT
+TO authenticated
+USING (true);
+
+DROP POLICY IF EXISTS "Workers can create own groups" ON public.groups;
+CREATE POLICY "Workers can create own groups"
+ON public.groups FOR INSERT
+TO authenticated
+WITH CHECK (auth.uid() = leader_id);
+
 ALTER TABLE public.job_applications ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Workers can view their own applications and employers can view applications for their jobs"
+DROP POLICY IF EXISTS "Workers and job owners can view applications" ON public.job_applications;
+CREATE POLICY "Workers and job owners can view applications"
 ON public.job_applications FOR SELECT
 TO authenticated
 USING (
     auth.uid() = worker_id OR
     EXISTS (
         SELECT 1 FROM public.jobs
-        WHERE jobs.id = job_applications.job_id AND jobs.employer_id = auth.uid()
+        WHERE jobs.id = job_applications.job_id AND jobs.owner_id = auth.uid()
     )
 );
 
-CREATE POLICY "Workers can apply for open jobs"
+DROP POLICY IF EXISTS "Workers can apply for jobs" ON public.job_applications;
+CREATE POLICY "Workers can apply for jobs"
 ON public.job_applications FOR INSERT
 TO authenticated
 WITH CHECK (
     auth.uid() = worker_id AND
     EXISTS (
-        SELECT 1 FROM public.jobs
-        WHERE jobs.id = job_applications.job_id AND jobs.status = 'open'
+        SELECT 1 FROM public.user_roles
+        WHERE user_id = auth.uid() AND role = 'worker' AND is_active = TRUE
     )
 );
 
-CREATE POLICY "Workers can cancel own application or Employers can update status"
+DROP POLICY IF EXISTS "Job owners and applicants can update applications" ON public.job_applications;
+CREATE POLICY "Job owners and applicants can update applications"
 ON public.job_applications FOR UPDATE
 TO authenticated
 USING (
     auth.uid() = worker_id OR
     EXISTS (
         SELECT 1 FROM public.jobs
-        WHERE jobs.id = job_applications.job_id AND jobs.employer_id = auth.uid()
+        WHERE jobs.id = job_applications.job_id AND jobs.owner_id = auth.uid()
     )
 );
 
--- 5. CROP PRICE LISTINGS (Trader Offers) RLS
-ALTER TABLE public.crop_price_listings ENABLE ROW LEVEL SECURITY;
+-- 9. WORKER AVAILABILITY RLS
+ALTER TABLE public.worker_availability ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Everyone authenticated can view crop price listings"
-ON public.crop_price_listings FOR SELECT
+DROP POLICY IF EXISTS "Authenticated users can view worker availability" ON public.worker_availability;
+CREATE POLICY "Authenticated users can view worker availability"
+ON public.worker_availability FOR SELECT
 TO authenticated
 USING (true);
 
-CREATE POLICY "Traders can insert their own price listings"
-ON public.crop_price_listings FOR INSERT
+DROP POLICY IF EXISTS "Workers can manage own availability" ON public.worker_availability;
+CREATE POLICY "Workers can manage own availability"
+ON public.worker_availability FOR ALL
 TO authenticated
-WITH CHECK (
-    auth.uid() = trader_id AND
-    EXISTS (
-        SELECT 1 FROM public.user_roles
-        WHERE user_id = auth.uid() AND role = 'trader'
-    )
-);
+USING (auth.uid() = worker_id)
+WITH CHECK (auth.uid() = worker_id);
 
-CREATE POLICY "Traders can update their own price listings"
-ON public.crop_price_listings FOR UPDATE
-TO authenticated
-USING (auth.uid() = trader_id);
+-- 10. RATINGS, NOTIFICATIONS, REPORTS RLS
+ALTER TABLE public.ratings ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Authenticated users can view ratings" ON public.ratings FOR SELECT TO authenticated USING (true);
+CREATE POLICY "Users can create own ratings" ON public.ratings FOR INSERT TO authenticated WITH CHECK (auth.uid() = reviewer_id);
 
--- 6. ACTUAL CROP TRANSACTIONS RLS
-ALTER TABLE public.crop_transactions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.notifications ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Users can manage own notifications" ON public.notifications FOR ALL TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
 
-CREATE POLICY "Everyone can view verified transactions and own reported transactions"
-ON public.crop_transactions FOR SELECT
-TO authenticated
-USING (is_verified = TRUE OR reported_by = auth.uid());
-
-CREATE POLICY "Users can report transactions"
-ON public.crop_transactions FOR INSERT
-TO authenticated
-WITH CHECK (
-    reported_by = auth.uid() AND
-    is_verified = FALSE -- Cannot self-verify transactions!
-);
-
--- 7. GOVERNMENT SCHEMES RLS
-ALTER TABLE public.government_schemes ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Public can view active government schemes"
-ON public.government_schemes FOR SELECT
-TO authenticated
-USING (is_active = TRUE);
-
--- 8. SCHEME BOOKMARKS RLS
-ALTER TABLE public.scheme_bookmarks ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Users can manage their own bookmarks"
-ON public.scheme_bookmarks FOR ALL
-TO authenticated
-USING (auth.uid() = user_id)
-WITH CHECK (auth.uid() = user_id);
-
--- 9. VILLAGE ANNOUNCEMENTS RLS
-ALTER TABLE public.village_announcements ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Public can view village announcements"
-ON public.village_announcements FOR SELECT
-TO authenticated
-USING (true);
-
-CREATE POLICY "Only verified officials can create announcements"
-ON public.village_announcements FOR INSERT
-TO authenticated
-WITH CHECK (
-    auth.uid() = official_id AND
-    EXISTS (
-        SELECT 1 FROM public.profiles
-        WHERE id = auth.uid() AND is_official_verified = TRUE
-    )
-);
-
--- 10. PUBLIC FUND RECORDS (Gram Panchayat Transparency) RLS
-ALTER TABLE public.public_fund_records ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Public can view public fund records"
-ON public.public_fund_records FOR SELECT
-TO authenticated
-USING (true);
-
-CREATE POLICY "Only verified officials can insert or update public fund records"
-ON public.public_fund_records FOR INSERT
-TO authenticated
-WITH CHECK (
-    auth.uid() = official_id AND
-    EXISTS (
-        SELECT 1 FROM public.profiles
-        WHERE id = auth.uid() AND is_official_verified = TRUE
-    )
-);
-
--- 11. VILLAGE COMPLAINTS RLS (Strict Privacy Protection)
-ALTER TABLE public.village_complaints ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Citizens can view only their own complaints, verified officials can view their village complaints"
-ON public.village_complaints FOR SELECT
-TO authenticated
-USING (
-    citizen_id = auth.uid() OR
-    EXISTS (
-        SELECT 1 FROM public.profiles p
-        WHERE p.id = auth.uid() AND p.is_official_verified = TRUE AND p.village = village_complaints.village
-    )
-);
-
-CREATE POLICY "Citizens can submit complaints"
-ON public.village_complaints FOR INSERT
-TO authenticated
-WITH CHECK (citizen_id = auth.uid());
-
-CREATE POLICY "Verified officials can update complaint resolution"
-ON public.village_complaints FOR UPDATE
-TO authenticated
-USING (
-    EXISTS (
-        SELECT 1 FROM public.profiles p
-        WHERE p.id = auth.uid() AND p.is_official_verified = TRUE AND p.village = village_complaints.village
-    )
-);
+ALTER TABLE public.reports ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Users can create and view own reports" ON public.reports FOR ALL TO authenticated USING (auth.uid() = reporter_id) WITH CHECK (auth.uid() = reporter_id);

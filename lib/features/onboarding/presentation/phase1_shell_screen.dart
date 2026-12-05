@@ -6,6 +6,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../domain/models/user_role.dart';
 import '../../../shared/widgets/floating_voice_button.dart';
 import '../../../shared/widgets/uzhavan_empty_state.dart';
+import '../../auth/application/auth_controller.dart';
+import '../../auth/presentation/login_screen.dart';
 import 'language_selection_screen.dart';
 
 /// Phase 1 Navigation & Empty-State Shell verifying:
@@ -69,6 +71,18 @@ class _Phase1ShellScreenState extends ConsumerState<Phase1ShellScreen> {
                 MaterialPageRoute(
                   builder: (_) => const LanguageSelectionScreen(),
                 ),
+              );
+            },
+          ),
+          IconButton(
+            tooltip: context.tr('logout_btn'),
+            icon: const Icon(Icons.logout_rounded),
+            onPressed: () async {
+              await ref.read(authControllerProvider.notifier).signOut();
+              if (!context.mounted) return;
+              Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute(builder: (_) => const LoginScreen()),
+                (_) => false,
               );
             },
           ),

@@ -7,8 +7,10 @@ abstract class BackendService {
   bool get isConfigured;
   bool get isInitialized;
   String? get currentUserId;
+  String? get currentUserEmail;
 
   Future<void> initialize();
+  Future<bool> checkServerReachable();
 
   Future<List<Map<String, dynamic>>> fetchTable(
     String table, {

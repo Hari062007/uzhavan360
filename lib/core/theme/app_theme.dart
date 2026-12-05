@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../config/app_config.dart';
 import 'app_colors.dart';
 
@@ -9,44 +8,44 @@ class AppTheme {
   AppTheme._();
 
   static ThemeData get lightTheme {
-    final baseTextTheme = GoogleFonts.notoSansTamilTextTheme().copyWith(
-      headlineMedium: const TextStyle(
+    const baseTextTheme = TextTheme(
+      headlineMedium: TextStyle(
         fontSize: 26,
         fontWeight: FontWeight.bold,
         color: AppColors.textDarkGreen,
         height: 1.3,
       ),
-      headlineSmall: const TextStyle(
+      headlineSmall: TextStyle(
         fontSize: 22,
         fontWeight: FontWeight.bold,
         color: AppColors.textDarkGreen,
         height: 1.3,
       ),
-      titleLarge: const TextStyle(
+      titleLarge: TextStyle(
         fontSize: 20,
         fontWeight: FontWeight.bold,
         color: AppColors.textDarkGreen,
         height: 1.3,
       ),
-      titleMedium: const TextStyle(
+      titleMedium: TextStyle(
         fontSize: 19,
         fontWeight: FontWeight.w600,
         color: AppColors.textDarkGrey,
         height: 1.3,
       ),
-      bodyLarge: const TextStyle(
+      bodyLarge: TextStyle(
         fontSize: AppConfig.minReadableTextSize,
         fontWeight: FontWeight.w500,
         color: AppColors.textDarkGrey,
         height: 1.4,
       ),
-      bodyMedium: const TextStyle(
+      bodyMedium: TextStyle(
         fontSize: AppConfig.minReadableTextSize,
         fontWeight: FontWeight.normal,
         color: AppColors.textDarkGrey,
         height: 1.4,
       ),
-      labelLarge: const TextStyle(
+      labelLarge: TextStyle(
         fontSize: AppConfig.minReadableTextSize,
         fontWeight: FontWeight.bold,
         color: AppColors.textOnPrimary,
