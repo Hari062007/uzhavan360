@@ -6,6 +6,7 @@
 ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Users can view authenticated profiles without exposing unconsented phone" ON public.users;
+DROP POLICY IF EXISTS "Users can view authenticated profiles" ON public.users;
 CREATE POLICY "Users can view authenticated profiles"
 ON public.users FOR SELECT
 TO authenticated
@@ -44,6 +45,7 @@ WITH CHECK (auth.uid() = user_id AND role IN ('trader', 'owner', 'worker'));
 ALTER TABLE public.locations ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Locations are readable by authenticated and anon users" ON public.locations;
+DROP POLICY IF EXISTS "Locations are readable by all users" ON public.locations;
 CREATE POLICY "Locations are readable by all users"
 ON public.locations FOR SELECT
 TO anon, authenticated
@@ -226,6 +228,7 @@ CREATE POLICY "Users can create own ratings" ON public.ratings FOR INSERT TO aut
 ALTER TABLE public.notifications ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Users can manage own notifications" ON public.notifications;
 DROP POLICY IF EXISTS "Users can view and update own notifications" ON public.notifications;
+DROP POLICY IF EXISTS "Users can update own notifications" ON public.notifications;
 DROP POLICY IF EXISTS "Authenticated users can create notifications" ON public.notifications;
 CREATE POLICY "Users can view and update own notifications"
 ON public.notifications FOR SELECT TO authenticated USING (auth.uid() = user_id);
