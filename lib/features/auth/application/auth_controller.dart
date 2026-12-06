@@ -4,10 +4,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/di/app_providers.dart';
 import '../../../data/repositories/auth_repository.dart';
 import '../../../domain/models/app_user.dart';
+import '../../../domain/models/user_role.dart';
 
 enum AuthFlowStatus {
   unauthenticated,
   needsProfile,
+  needsLocation,
+  needsRoles,
   authenticated,
 }
 
@@ -78,19 +81,43 @@ class AuthController extends StateNotifier<AuthState> {
       return;
     }
 
-    final profile = await _repo.loadCurrentProfile();
+    var profile = await _repo.loadCurrentProfile();
     if (profile == null || profile.fullName.trim().isEmpty) {
       state = state.copyWith(
         status: AuthFlowStatus.needsProfile,
         clearError: true,
       );
-    } else {
+      return;
+    }
+
+    if (profile.panchayat.trim().isEmpty || profile.taluk.trim().isEmpty) {
       state = state.copyWith(
-        status: AuthFlowStatus.authenticated,
+        status: AuthFlowStatus.needsLocation,
         currentUser: profile,
         clearError: true,
       );
+      return;
     }
+
+    if (profile.roles.isEmpty) {
+      state = state.copyWith(
+        status: AuthFlowStatus.needsRoles,
+        currentUser: profile,
+        clearError: true,
+      );
+      return;
+    }
+
+    final savedRole = _repo.getSavedActiveRole();
+    if (savedRole != null && profile.roles.contains(savedRole)) {
+      profile = profile.copyWith(activeRole: savedRole);
+    }
+
+    state = state.copyWith(
+      status: AuthFlowStatus.authenticated,
+      currentUser: profile,
+      clearError: true,
+    );
   }
 
   Future<bool> signInWithGoogle() async {
@@ -121,10 +148,12 @@ class AuthController extends StateNotifier<AuthState> {
     );
 
     if (outcome.success) {
+      final user = outcome.user;
+      final needsLoc = user == null || user.panchayat.trim().isEmpty;
       state = state.copyWith(
         isLoading: false,
-        status: AuthFlowStatus.authenticated,
-        currentUser: outcome.user,
+        status: needsLoc ? AuthFlowStatus.needsLocation : AuthFlowStatus.authenticated,
+        currentUser: user,
         clearError: true,
       );
       return true;
@@ -136,6 +165,34 @@ class AuthController extends StateNotifier<AuthState> {
       technicalError: outcome.technicalDetail,
     );
     return false;
+  }
+
+  Future<bool> saveRoles(List<UserRole> roles) async {
+    state = state.copyWith(isLoading: true, clearError: true);
+    final outcome = await _repo.updateEnabledRoles(roles);
+    if (outcome.success) {
+      state = state.copyWith(
+        isLoading: false,
+        status: AuthFlowStatus.authenticated,
+        currentUser: outcome.user,
+        clearError: true,
+      );
+      return true;
+    }
+
+    state = state.copyWith(
+      isLoading: false,
+      errorMessageKey: outcome.messageKey ?? 'error_title',
+      technicalError: outcome.technicalDetail,
+    );
+    return false;
+  }
+
+  Future<void> switchActiveRole(UserRole role) async {
+    final user = state.currentUser;
+    if (user == null || !user.roles.contains(role)) return;
+    await _repo.setActiveRole(role);
+    state = state.copyWith(currentUser: user.copyWith(activeRole: role));
   }
 
   Future<void> signOut() async {

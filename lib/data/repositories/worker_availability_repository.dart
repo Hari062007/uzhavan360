@@ -29,4 +29,31 @@ class WorkerAvailabilityRepository {
     );
     return rows.map(WorkerAvailability.fromJson).toList();
   }
+
+  Future<WorkerAvailability> postAvailability({
+    required String workerId,
+    required String workerName,
+    required DateTime availableFrom,
+    required DateTime availableTo,
+    required String workType,
+    required bool isGroup,
+    required int groupSize,
+    required String district,
+    required String taluk,
+    required String panchayat,
+  }) async {
+    final row = await _backend.insertRow('worker_availability', {
+      'worker_id': workerId,
+      'worker_name': workerName.trim(),
+      'available_from': availableFrom.toIso8601String().split('T').first,
+      'available_to': availableTo.toIso8601String().split('T').first,
+      'work_type': workType.trim(),
+      'is_group': isGroup,
+      'group_size': isGroup ? groupSize : 1,
+      'district': district,
+      'taluk': taluk,
+      'panchayat': panchayat,
+    });
+    return WorkerAvailability.fromJson(row);
+  }
 }

@@ -11,8 +11,10 @@ import '../../../shared/widgets/uzhavan_button.dart';
 import '../../../shared/widgets/uzhavan_card.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../auth/presentation/login_screen.dart';
-import 'phase1_shell_screen.dart';
+import '../../location/presentation/location_selection_screen.dart';
+import 'main_dashboard_shell.dart';
 import 'profile_setup_screen.dart';
+import 'role_selection_screen.dart';
 
 /// Language Selection Screen supporting 6 Indian & regional languages (Section 4).
 /// Tamil is selected by default.
@@ -118,7 +120,11 @@ class LanguageSelectionScreen extends ConsumerWidget {
                   Widget nextScreen;
                   switch (authStatus) {
                     case AuthFlowStatus.authenticated:
-                      nextScreen = const Phase1ShellScreen();
+                      nextScreen = const MainDashboardShell();
+                    case AuthFlowStatus.needsRoles:
+                      nextScreen = const RoleSelectionScreen();
+                    case AuthFlowStatus.needsLocation:
+                      nextScreen = const LocationSelectionScreen();
                     case AuthFlowStatus.needsProfile:
                       nextScreen = const ProfileSetupScreen();
                     case AuthFlowStatus.unauthenticated:

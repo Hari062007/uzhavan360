@@ -35,6 +35,7 @@ abstract class AuthGateway {
   Future<void> signInWithGoogleOAuth();
   Future<Map<String, dynamic>?> fetchUserRow(String userId);
   Future<List<UserRole>> fetchUserRoles(String userId);
+  Future<void> saveUserRoles(String userId, List<UserRole> roles);
   Future<Map<String, dynamic>> upsertUserRow(Map<String, dynamic> data);
   Future<void> signOut();
 }
@@ -102,6 +103,21 @@ class SupabaseAuthGateway implements AuthGateway {
     return rows
         .map((r) => UserRole.fromCode((r['role'] as String?) ?? 'worker'))
         .toList();
+  }
+
+  @override
+  Future<void> saveUserRoles(String userId, List<UserRole> roles) async {
+    final activeCodes = roles.map((r) => r.code).toSet();
+    for (final role in UserRole.values) {
+      await Supabase.instance.client.from('user_roles').upsert(
+        {
+          'user_id': userId,
+          'role': role.code,
+          'is_active': activeCodes.contains(role.code),
+        },
+        onConflict: 'user_id,role',
+      );
+    }
   }
 
   @override
@@ -230,10 +246,58 @@ class AuthRepository {
       }
       if (user.email != null) await _storage.setEmail(user.email!);
       await _storage.setProfileComplete(user.fullName.trim().isNotEmpty);
+      await _storage.setUserLocation(
+        country: user.country,
+        state: user.state,
+        district: user.district,
+        taluk: user.taluk,
+        panchayat: user.panchayat,
+      );
+      if (roles.isNotEmpty) {
+        await _storage.setEnabledRoleCodes(roles.map((r) => r.code).toList());
+      }
       return user;
     } catch (_) {
       return null;
     }
+  }
+
+  Future<AuthOutcome> updateEnabledRoles(List<UserRole> roles) async {
+    final uid = _gateway.currentUserId;
+    if (uid == null) {
+      return const AuthOutcome(
+        success: false,
+        messageKey: 'auth_session_missing',
+      );
+    }
+    if (roles.isEmpty) {
+      return const AuthOutcome(
+        success: false,
+        messageKey: 'role_select_min_one',
+      );
+    }
+
+    final failure = await _preFlightCheck();
+    if (failure != null) return failure;
+
+    try {
+      await _gateway.saveUserRoles(uid, roles);
+      await _storage.setEnabledRoleCodes(roles.map((r) => r.code).toList());
+      await _storage.setActiveRoleCode(roles.first.code);
+      final updated = await loadCurrentProfile();
+      return AuthOutcome(success: true, user: updated);
+    } catch (e) {
+      return _mapError(e, fallbackKey: 'error_title');
+    }
+  }
+
+  Future<void> setActiveRole(UserRole role) async {
+    await _storage.setActiveRoleCode(role.code);
+  }
+
+  UserRole? getSavedActiveRole() {
+    final code = _storage.getActiveRoleCode();
+    return code != null ? UserRole.fromCode(code) : null;
   }
 
   Future<AuthOutcome> saveProfile({

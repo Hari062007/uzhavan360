@@ -48,6 +48,9 @@ class _FakeAuthGateway implements AuthGateway {
   Future<List<UserRole>> fetchUserRoles(String userId) async => const [];
 
   @override
+  Future<void> saveUserRoles(String userId, List<UserRole> roles) async {}
+
+  @override
   Future<Map<String, dynamic>> upsertUserRow(Map<String, dynamic> data) async {
     savedUserRow = Map<String, dynamic>.from(data);
     return savedUserRow!;

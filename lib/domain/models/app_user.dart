@@ -79,4 +79,37 @@ class AppUser {
       'preferred_language': preferredLanguage,
     };
   }
+
+  AppUser copyWith({
+    String? fullName,
+    int? age,
+    String? phoneNumber,
+    String? email,
+    String? country,
+    String? state,
+    String? district,
+    String? taluk,
+    String? panchayat,
+    String? preferredLanguage,
+    List<UserRole>? roles,
+    UserRole? activeRole,
+  }) {
+    return AppUser(
+      id: id,
+      fullName: fullName ?? this.fullName,
+      age: age ?? this.age,
+      phoneNumber: phoneNumber ?? this.phoneNumber,
+      email: email ?? this.email,
+      country: country ?? this.country,
+      state: state ?? this.state,
+      district: district ?? this.district,
+      taluk: taluk ?? this.taluk,
+      panchayat: panchayat ?? this.panchayat,
+      preferredLanguage: preferredLanguage ?? this.preferredLanguage,
+      roles: roles ?? this.roles,
+      activeRole: activeRole ?? this.activeRole,
+      createdAt: createdAt,
+      updatedAt: updatedAt,
+    );
+  }
 }

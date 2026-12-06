@@ -10,7 +10,8 @@ import '../../../shared/widgets/uzhavan_button.dart';
 import '../../../shared/widgets/uzhavan_card.dart';
 import '../../../shared/widgets/uzhavan_text_field.dart';
 import '../../auth/application/auth_controller.dart';
-import 'phase1_shell_screen.dart';
+import '../../location/presentation/location_selection_screen.dart';
+import 'main_dashboard_shell.dart';
 
 /// Profile Setup Screen collecting Name, Age, and 10-digit Phone Number.
 /// Phone number is saved directly without SMS OTP verification.
@@ -61,8 +62,13 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           backgroundColor: AppColors.primaryGreen,
         ),
       );
+      final status = ref.read(authControllerProvider).status;
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const Phase1ShellScreen()),
+        MaterialPageRoute(
+          builder: (_) => status == AuthFlowStatus.authenticated
+              ? const MainDashboardShell()
+              : const LocationSelectionScreen(),
+        ),
       );
     }
   }

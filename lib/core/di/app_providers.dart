@@ -3,6 +3,7 @@ import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/crop_price_repository.dart';
 import '../../data/repositories/job_repository.dart';
 import '../../data/repositories/location_repository.dart';
+import '../../data/repositories/notification_repository.dart';
 import '../../data/repositories/worker_availability_repository.dart';
 import '../../services/backend/backend_service.dart';
 import '../../services/backend/supabase_backend_service.dart';
@@ -33,4 +34,8 @@ final jobRepositoryProvider = Provider<JobRepository>((ref) {
 final workerAvailabilityRepositoryProvider =
     Provider<WorkerAvailabilityRepository>((ref) {
   return WorkerAvailabilityRepository(ref.watch(backendServiceProvider));
+});
+
+final notificationRepositoryProvider = Provider<NotificationRepository>((ref) {
+  return NotificationRepository(ref.watch(backendServiceProvider));
 });

@@ -15,12 +15,12 @@ import 'package:uzhavan360/data/repositories/location_repository.dart';
 import 'package:uzhavan360/data/repositories/worker_availability_repository.dart';
 import 'package:uzhavan360/domain/models/user_role.dart';
 import 'package:uzhavan360/features/onboarding/presentation/language_selection_screen.dart';
-import 'package:uzhavan360/features/onboarding/presentation/phase1_shell_screen.dart';
+import 'package:uzhavan360/features/onboarding/presentation/main_dashboard_shell.dart';
 import 'package:uzhavan360/services/backend/supabase_backend_service.dart';
 import 'package:uzhavan360/services/database/local_storage_service.dart';
 import 'package:uzhavan360/shared/widgets/floating_voice_button.dart';
 import 'package:uzhavan360/shared/widgets/uzhavan_button.dart';
-import 'package:uzhavan360/shared/widgets/uzhavan_empty_state.dart';
+import 'package:uzhavan360/shared/widgets/uzhavan_card.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -71,7 +71,7 @@ void main() {
     });
   });
 
-  group('Phase 1: UI Widgets & Localization Smoke Tests', () {
+  group('Phase 1 & 4: UI Widgets & Localization Smoke Tests', () {
     testWidgets('Uzhavan360App builds with Riverpod ProviderScope and Language Selection', (tester) async {
       await tester.pumpWidget(
         const ProviderScope(
@@ -91,10 +91,10 @@ void main() {
       expect(find.byType(FloatingVoiceButton), findsOneWidget);
     });
 
-    testWidgets('Phase1ShellScreen renders Tamil empty states with zero dummy data', (tester) async {
+    testWidgets('MainDashboardShell renders max 4 primary dashboard cards', (tester) async {
       await tester.pumpWidget(
         const ProviderScope(
-          child: Uzhavan360App(homeOverride: Phase1ShellScreen()),
+          child: Uzhavan360App(homeOverride: MainDashboardShell()),
         ),
       );
       await tester.runAsync(() async {
@@ -102,16 +102,11 @@ void main() {
       });
       await tester.pumpAndSettle();
 
-      expect(find.byType(UzhavanEmptyState), findsOneWidget);
-      expect(find.text('தற்போது வேலை வாய்ப்புகள் இல்லை.'), findsOneWidget);
-
-      await tester.tap(find.text('வியாபாரி'));
-      await tester.pumpAndSettle();
-      expect(find.text('இன்னும் விலை பதிவு செய்யவில்லை.'), findsOneWidget);
-
-      await tester.tap(find.text('நில உரிமையாளர்'));
-      await tester.pumpAndSettle();
-      expect(find.text('இன்னும் வேலை பதிவு செய்யவில்லை.'), findsOneWidget);
+      expect(find.byType(UzhavanCard), findsNWidgets(4));
+      expect(find.text('சந்தை விலைகள்'), findsOneWidget);
+      expect(find.text('வேலை வாய்ப்புகள்'), findsOneWidget);
+      expect(find.text('நான் இலவசமாக உள்ளேன்'), findsOneWidget);
+      expect(find.text('எனது விண்ணப்பங்கள்'), findsOneWidget);
     });
 
     testWidgets('LocaleNotifier switches language cleanly from Tamil to English', (tester) async {

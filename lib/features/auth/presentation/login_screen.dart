@@ -7,8 +7,10 @@ import '../../../services/voice/voice_service.dart';
 import '../../../shared/widgets/floating_voice_button.dart';
 import '../../../shared/widgets/uzhavan_button.dart';
 import '../../../shared/widgets/uzhavan_card.dart';
-import '../../onboarding/presentation/phase1_shell_screen.dart';
+import '../../location/presentation/location_selection_screen.dart';
+import '../../onboarding/presentation/main_dashboard_shell.dart';
 import '../../onboarding/presentation/profile_setup_screen.dart';
+import '../../onboarding/presentation/role_selection_screen.dart';
 import '../application/auth_controller.dart';
 
 /// Simple single-step Google Sign-In Screen.
@@ -26,10 +28,20 @@ class LoginScreen extends ConsumerWidget {
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(builder: (_) => const ProfileSetupScreen()),
         );
+      } else if (next.status == AuthFlowStatus.needsLocation &&
+          prev?.status != AuthFlowStatus.needsLocation) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => const LocationSelectionScreen()),
+        );
+      } else if (next.status == AuthFlowStatus.needsRoles &&
+          prev?.status != AuthFlowStatus.needsRoles) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => const RoleSelectionScreen()),
+        );
       } else if (next.status == AuthFlowStatus.authenticated &&
           prev?.status != AuthFlowStatus.authenticated) {
         Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => const Phase1ShellScreen()),
+          MaterialPageRoute(builder: (_) => const MainDashboardShell()),
         );
       }
     });

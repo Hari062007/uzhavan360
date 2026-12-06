@@ -13,11 +13,17 @@ class LocalStorageService {
   static const String _keyLanguage = 'preferred_language';
   static const String _keyVoiceEnabled = 'voice_assistant_enabled';
   static const String _keyActiveRole = 'active_role';
+  static const String _keyEnabledRoles = 'enabled_roles';
   static const String _keyProfileComplete = 'is_profile_complete';
   static const String _keyFullName = 'user_full_name';
   static const String _keyPhoneNumber = 'user_phone_number';
   static const String _keyEmail = 'user_email';
   static const String _keyAge = 'user_age';
+  static const String _keyCountry = 'user_country';
+  static const String _keyState = 'user_state';
+  static const String _keyDistrict = 'user_district';
+  static const String _keyTaluk = 'user_taluk';
+  static const String _keyPanchayat = 'user_panchayat';
 
   SharedPreferences? _prefs;
   Box<dynamic>? _cacheBox;
@@ -57,6 +63,32 @@ class LocalStorageService {
   String? getActiveRoleCode() => _prefs?.getString(_keyActiveRole);
   Future<void> setActiveRoleCode(String roleCode) async {
     await _prefs?.setString(_keyActiveRole, roleCode);
+  }
+
+  List<String> getEnabledRoleCodes() =>
+      _prefs?.getStringList(_keyEnabledRoles) ?? const [];
+  Future<void> setEnabledRoleCodes(List<String> codes) async {
+    await _prefs?.setStringList(_keyEnabledRoles, codes);
+  }
+
+  String getCountry() => _prefs?.getString(_keyCountry) ?? '';
+  String getState() => _prefs?.getString(_keyState) ?? '';
+  String getDistrict() => _prefs?.getString(_keyDistrict) ?? '';
+  String getTaluk() => _prefs?.getString(_keyTaluk) ?? '';
+  String getPanchayat() => _prefs?.getString(_keyPanchayat) ?? '';
+
+  Future<void> setUserLocation({
+    required String country,
+    required String state,
+    required String district,
+    required String taluk,
+    required String panchayat,
+  }) async {
+    await _prefs?.setString(_keyCountry, country);
+    await _prefs?.setString(_keyState, state);
+    await _prefs?.setString(_keyDistrict, district);
+    await _prefs?.setString(_keyTaluk, taluk);
+    await _prefs?.setString(_keyPanchayat, panchayat);
   }
 
   bool isProfileComplete() => _prefs?.getBool(_keyProfileComplete) ?? false;
@@ -99,11 +131,15 @@ class LocalStorageService {
 
   Future<void> clearUserSession() async {
     await _prefs?.remove(_keyActiveRole);
+    await _prefs?.remove(_keyEnabledRoles);
     await _prefs?.remove(_keyProfileComplete);
     await _prefs?.remove(_keyFullName);
     await _prefs?.remove(_keyPhoneNumber);
     await _prefs?.remove(_keyEmail);
     await _prefs?.remove(_keyAge);
+    await _prefs?.remove(_keyDistrict);
+    await _prefs?.remove(_keyTaluk);
+    await _prefs?.remove(_keyPanchayat);
     if (_cacheBox != null && _cacheBox!.isOpen) {
       await _cacheBox!.clear();
     }
