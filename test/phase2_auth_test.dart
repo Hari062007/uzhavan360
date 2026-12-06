@@ -15,8 +15,8 @@ import 'package:uzhavan360/services/database/local_storage_service.dart';
 
 class _FakeAuthGateway implements AuthGateway {
   bool serverReachable = true;
+  bool googleEnabled = true;
   bool googleOAuthCalled = false;
-  String? sentEmail;
   Map<String, dynamic>? savedUserRow;
   String? fakeUserId = 'user-123';
   String? fakeUserEmail = 'farmer@gmail.com';
@@ -34,21 +34,11 @@ class _FakeAuthGateway implements AuthGateway {
   Future<bool> checkServerReachable() async => serverReachable;
 
   @override
+  Future<bool> isGoogleProviderEnabled() async => googleEnabled;
+
+  @override
   Future<void> signInWithGoogleOAuth() async {
     googleOAuthCalled = true;
-  }
-
-  @override
-  Future<void> sendEmailVerificationCode(String email) async {
-    sentEmail = email;
-  }
-
-  @override
-  Future<bool> verifyEmailCode({
-    required String email,
-    required String code,
-  }) async {
-    return code == '654321';
   }
 
   @override
@@ -93,41 +83,24 @@ void main() {
     ConnectivityService.mockInternetAvailable = null;
   });
 
-  group('Phase 2: Gmail Auth & Phone Collection Unit Tests', () {
-    test('Rejects invalid Gmail format before contacting Supabase', () async {
-      final res = await authRepo.sendGmailVerificationCode('not-an-email');
-      expect(res.success, isFalse);
-      expect(res.messageKey, equals('email_invalid'));
-      expect(fakeGateway.sentEmail, isNull);
-    });
-
+  group('Phase 2: Simple Google Sign-In & Phone Collection Unit Tests', () {
     test('Reports clear supabase_unreachable error when Supabase host does not resolve', () async {
       fakeGateway.serverReachable = false;
-      final res = await authRepo.sendGmailVerificationCode('farmer@gmail.com');
+      final res = await authRepo.signInWithGoogle();
       expect(res.success, isFalse);
       expect(res.messageKey, equals('supabase_unreachable'));
+      expect(fakeGateway.googleOAuthCalled, isFalse);
     });
 
-    test('Sends and verifies 6-digit Gmail verification code cleanly', () async {
-      final sendRes = await authRepo.sendGmailVerificationCode('Farmer@gmail.com');
-      expect(sendRes.success, isTrue);
-      expect(fakeGateway.sentEmail, equals('farmer@gmail.com'));
-
-      final badVerify = await authRepo.verifyGmailCode(
-        email: 'farmer@gmail.com',
-        code: '000000',
-      );
-      expect(badVerify.success, isFalse);
-      expect(badVerify.messageKey, equals('email_code_invalid'));
-
-      final goodVerify = await authRepo.verifyGmailCode(
-        email: 'farmer@gmail.com',
-        code: '654321',
-      );
-      expect(goodVerify.success, isTrue);
+    test('Reports clear google_provider_disabled when Google is disabled in Supabase', () async {
+      fakeGateway.googleEnabled = false;
+      final res = await authRepo.signInWithGoogle();
+      expect(res.success, isFalse);
+      expect(res.messageKey, equals('google_provider_disabled'));
+      expect(fakeGateway.googleOAuthCalled, isFalse);
     });
 
-    test('Google OAuth triggers cleanly when Supabase host is reachable', () async {
+    test('Google OAuth triggers cleanly when enabled and reachable', () async {
       final res = await authRepo.signInWithGoogle();
       expect(res.success, isTrue);
       expect(fakeGateway.googleOAuthCalled, isTrue);
@@ -164,8 +137,8 @@ void main() {
     });
   });
 
-  group('Phase 2: LoginScreen & ProfileSetupScreen Widget Tests', () {
-    testWidgets('LoginScreen displays Gmail login and NO Phone OTP UI', (tester) async {
+  group('Phase 2: Simple LoginScreen & ProfileSetupScreen Widget Tests', () {
+    testWidgets('LoginScreen shows only Google Sign-In without verification code UI', (tester) async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -182,8 +155,8 @@ void main() {
       });
       await tester.pumpAndSettle();
 
-      expect(find.text('Google (Gmail) உடன் தொடரவும்'), findsOneWidget);
-      expect(find.text('Gmail குறியீடு பெறுக'), findsOneWidget);
+      expect(find.text('Google உடன் தொடரவும்'), findsOneWidget);
+      expect(find.text('Gmail குறியீடு பெறுக'), findsNothing);
       expect(find.textContaining('OTP சரிபார்ப்பு தேவையில்லை'), findsOneWidget);
     });
 

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/config/app_config.dart';
@@ -30,17 +31,16 @@ abstract class AuthGateway {
   String? get currentUserEmail;
 
   Future<bool> checkServerReachable();
+  Future<bool> isGoogleProviderEnabled();
   Future<void> signInWithGoogleOAuth();
-  Future<void> sendEmailVerificationCode(String email);
-  Future<bool> verifyEmailCode({required String email, required String code});
   Future<Map<String, dynamic>?> fetchUserRow(String userId);
   Future<List<UserRole>> fetchUserRoles(String userId);
   Future<Map<String, dynamic>> upsertUserRow(Map<String, dynamic> data);
   Future<void> signOut();
 }
 
-/// Production Supabase authentication gateway using Gmail (Google OAuth & Email Code).
-/// Phone OTP verification is intentionally excluded; phone numbers are saved in profile.
+/// Production Supabase authentication gateway using Google OAuth only.
+/// No Phone OTP or Email Verification Code steps are required.
 class SupabaseAuthGateway implements AuthGateway {
   final BackendService _backend;
 
@@ -59,33 +59,33 @@ class SupabaseAuthGateway implements AuthGateway {
   Future<bool> checkServerReachable() => _backend.checkServerReachable();
 
   @override
+  Future<bool> isGoogleProviderEnabled() async {
+    final client = HttpClient();
+    try {
+      final uri = Uri.parse('${SupabaseConfig.supabaseUrl}/auth/v1/settings');
+      final req = await client.getUrl(uri).timeout(const Duration(seconds: 4));
+      req.headers.set('apikey', SupabaseConfig.supabaseAnonKey);
+      final res = await req.close().timeout(const Duration(seconds: 4));
+      if (res.statusCode != 200) return true;
+      final body = await res.transform(utf8.decoder).join();
+      final decoded = jsonDecode(body) as Map<String, dynamic>;
+      final external = decoded['external'] as Map<String, dynamic>?;
+      if (external == null) return true;
+      return external['google'] == true;
+    } catch (_) {
+      return true;
+    } finally {
+      client.close();
+    }
+  }
+
+  @override
   Future<void> signInWithGoogleOAuth() async {
     await Supabase.instance.client.auth.signInWithOAuth(
       OAuthProvider.google,
       redirectTo: 'com.uzhavan360.uzhavan360://login-callback',
       authScreenLaunchMode: LaunchMode.externalApplication,
     );
-  }
-
-  @override
-  Future<void> sendEmailVerificationCode(String email) async {
-    await Supabase.instance.client.auth.signInWithOtp(
-      email: email,
-      shouldCreateUser: true,
-    );
-  }
-
-  @override
-  Future<bool> verifyEmailCode({
-    required String email,
-    required String code,
-  }) async {
-    final res = await Supabase.instance.client.auth.verifyOTP(
-      email: email,
-      token: code,
-      type: OtpType.email,
-    );
-    return res.session != null && res.user != null;
   }
 
   @override
@@ -120,8 +120,8 @@ class SupabaseAuthGateway implements AuthGateway {
   }
 }
 
-/// Phase 2 Authentication & Profile Repository.
-/// Uses Gmail authentication only; phone numbers are collected directly in profile.
+/// Phase 2 Simple Google Sign-In & Profile Repository.
+/// No verification code or Phone OTP steps; phone number is collected in profile.
 class AuthRepository {
   final AuthGateway _gateway;
   final LocalStorageService _storage;
@@ -156,7 +156,8 @@ class AuthRepository {
       return AuthOutcome(
         success: false,
         messageKey: 'supabase_unreachable',
-        technicalDetail: 'Cannot resolve host ${Uri.tryParse(SupabaseConfig.supabaseUrl)?.host ?? SupabaseConfig.supabaseUrl}',
+        technicalDetail:
+            'Cannot reach ${Uri.tryParse(SupabaseConfig.supabaseUrl)?.host ?? SupabaseConfig.supabaseUrl}',
       );
     }
     return null;
@@ -171,15 +172,7 @@ class AuthRepository {
       );
     }
     if (e is AuthException) {
-      final msg = e.message.toLowerCase();
-      if (msg.contains('expired') || msg.contains('invalid')) {
-        return AuthOutcome(
-          success: false,
-          messageKey: 'email_code_invalid',
-          technicalDetail: e.message,
-        );
-      }
-      if (msg.contains('provider is not enabled')) {
+      if (e.message.toLowerCase().contains('provider is not enabled')) {
         return AuthOutcome(
           success: false,
           messageKey: 'google_provider_disabled',
@@ -203,66 +196,21 @@ class AuthRepository {
     final failure = await _preFlightCheck();
     if (failure != null) return failure;
 
+    final googleEnabled = await _gateway.isGoogleProviderEnabled();
+    if (!googleEnabled) {
+      return const AuthOutcome(
+        success: false,
+        messageKey: 'google_provider_disabled',
+        technicalDetail:
+            'Supabase Dashboard -> Authentication -> Providers -> Google -> Enable + Redirect URL: com.uzhavan360.uzhavan360://login-callback',
+      );
+    }
+
     try {
       await _gateway.signInWithGoogleOAuth();
       return const AuthOutcome(success: true);
     } catch (e) {
       return _mapError(e, fallbackKey: 'google_signin_failed');
-    }
-  }
-
-  Future<AuthOutcome> sendGmailVerificationCode(String email) async {
-    final cleanEmail = email.trim().toLowerCase();
-    if (!Validators.isValidEmail(cleanEmail)) {
-      return const AuthOutcome(
-        success: false,
-        messageKey: 'email_invalid',
-      );
-    }
-
-    final failure = await _preFlightCheck();
-    if (failure != null) return failure;
-
-    try {
-      await _gateway.sendEmailVerificationCode(cleanEmail);
-      await _storage.setEmail(cleanEmail);
-      return const AuthOutcome(success: true);
-    } catch (e) {
-      return _mapError(e, fallbackKey: 'email_send_failed');
-    }
-  }
-
-  Future<AuthOutcome> verifyGmailCode({
-    required String email,
-    required String code,
-  }) async {
-    final cleanEmail = email.trim().toLowerCase();
-    final cleanCode = code.trim();
-    if (!Validators.isValidOtp(cleanCode)) {
-      return const AuthOutcome(
-        success: false,
-        messageKey: 'email_code_invalid',
-      );
-    }
-
-    final failure = await _preFlightCheck();
-    if (failure != null) return failure;
-
-    try {
-      final ok = await _gateway.verifyEmailCode(
-        email: cleanEmail,
-        code: cleanCode,
-      );
-      if (!ok) {
-        return const AuthOutcome(
-          success: false,
-          messageKey: 'email_code_invalid',
-        );
-      }
-      await _storage.setEmail(cleanEmail);
-      return const AuthOutcome(success: true);
-    } catch (e) {
-      return _mapError(e, fallbackKey: 'email_code_invalid');
     }
   }
 
@@ -277,7 +225,9 @@ class AuthRepository {
       final user = AppUser.fromJson(row, roles: roles);
       await _storage.setFullName(user.fullName);
       if (user.age != null) await _storage.setAge(user.age!);
-      if (user.phoneNumber != null) await _storage.setPhoneNumber(user.phoneNumber!);
+      if (user.phoneNumber != null) {
+        await _storage.setPhoneNumber(user.phoneNumber!);
+      }
       if (user.email != null) await _storage.setEmail(user.email!);
       await _storage.setProfileComplete(user.fullName.trim().isNotEmpty);
       return user;

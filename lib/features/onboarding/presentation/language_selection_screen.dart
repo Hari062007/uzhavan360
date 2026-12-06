@@ -122,7 +122,6 @@ class LanguageSelectionScreen extends ConsumerWidget {
                     case AuthFlowStatus.needsProfile:
                       nextScreen = const ProfileSetupScreen();
                     case AuthFlowStatus.unauthenticated:
-                    case AuthFlowStatus.awaitingEmailCode:
                       nextScreen = const LoginScreen();
                   }
                   Navigator.of(context).pushReplacement(

@@ -7,7 +7,6 @@ import '../../../domain/models/app_user.dart';
 
 enum AuthFlowStatus {
   unauthenticated,
-  awaitingEmailCode,
   needsProfile,
   authenticated,
 }
@@ -15,40 +14,34 @@ enum AuthFlowStatus {
 class AuthState {
   final AuthFlowStatus status;
   final bool isLoading;
-  final String? pendingEmail;
   final AppUser? currentUser;
   final String? errorMessageKey;
   final String? technicalError;
-  final int resendSeconds;
 
   const AuthState({
     this.status = AuthFlowStatus.unauthenticated,
     this.isLoading = false,
-    this.pendingEmail,
     this.currentUser,
     this.errorMessageKey,
     this.technicalError,
-    this.resendSeconds = 0,
   });
 
   AuthState copyWith({
     AuthFlowStatus? status,
     bool? isLoading,
-    String? pendingEmail,
     AppUser? currentUser,
     String? errorMessageKey,
     String? technicalError,
-    int? resendSeconds,
     bool clearError = false,
   }) {
     return AuthState(
       status: status ?? this.status,
       isLoading: isLoading ?? this.isLoading,
-      pendingEmail: pendingEmail ?? this.pendingEmail,
       currentUser: currentUser ?? this.currentUser,
-      errorMessageKey: clearError ? null : (errorMessageKey ?? this.errorMessageKey),
-      technicalError: clearError ? null : (technicalError ?? this.technicalError),
-      resendSeconds: resendSeconds ?? this.resendSeconds,
+      errorMessageKey:
+          clearError ? null : (errorMessageKey ?? this.errorMessageKey),
+      technicalError:
+          clearError ? null : (technicalError ?? this.technicalError),
     );
   }
 }
@@ -56,7 +49,6 @@ class AuthState {
 class AuthController extends StateNotifier<AuthState> {
   final AuthRepository _repo;
   StreamSubscription<dynamic>? _authSub;
-  Timer? _resendTimer;
 
   AuthController(this._repo, {bool listenToAuthChanges = true})
       : super(const AuthState()) {
@@ -101,10 +93,6 @@ class AuthController extends StateNotifier<AuthState> {
     }
   }
 
-  void clearError() {
-    state = state.copyWith(clearError: true);
-  }
-
   Future<bool> signInWithGoogle() async {
     state = state.copyWith(isLoading: true, clearError: true);
     final outcome = await _repo.signInWithGoogle();
@@ -112,59 +100,12 @@ class AuthController extends StateNotifier<AuthState> {
 
     if (!outcome.success) {
       state = state.copyWith(
-        errorMessageKey: outcome.messageKey ?? 'error_title',
+        errorMessageKey: outcome.messageKey ?? 'google_signin_failed',
         technicalError: outcome.technicalDetail,
       );
       return false;
     }
     return true;
-  }
-
-  Future<bool> sendGmailCode(String email) async {
-    state = state.copyWith(isLoading: true, clearError: true);
-    final outcome = await _repo.sendGmailVerificationCode(email);
-    if (outcome.success) {
-      _startResendCountdown();
-      state = state.copyWith(
-        isLoading: false,
-        status: AuthFlowStatus.awaitingEmailCode,
-        pendingEmail: email.trim().toLowerCase(),
-      );
-      return true;
-    }
-    state = state.copyWith(
-      isLoading: false,
-      errorMessageKey: outcome.messageKey ?? 'error_title',
-      technicalError: outcome.technicalDetail,
-    );
-    return false;
-  }
-
-  Future<AuthFlowStatus?> verifyGmailCode(String code) async {
-    final email = state.pendingEmail ?? '';
-    state = state.copyWith(isLoading: true, clearError: true);
-    final outcome = await _repo.verifyGmailCode(email: email, code: code);
-    if (!outcome.success) {
-      state = state.copyWith(
-        isLoading: false,
-        errorMessageKey: outcome.messageKey ?? 'email_code_invalid',
-        technicalError: outcome.technicalDetail,
-      );
-      return null;
-    }
-
-    final profile = await _repo.loadCurrentProfile();
-    final nextStatus = (profile == null || profile.fullName.trim().isEmpty)
-        ? AuthFlowStatus.needsProfile
-        : AuthFlowStatus.authenticated;
-
-    state = state.copyWith(
-      isLoading: false,
-      status: nextStatus,
-      currentUser: profile,
-      clearError: true,
-    );
-    return nextStatus;
   }
 
   Future<bool> saveProfile({
@@ -199,27 +140,12 @@ class AuthController extends StateNotifier<AuthState> {
 
   Future<void> signOut() async {
     await _repo.signOut();
-    _resendTimer?.cancel();
     state = const AuthState(status: AuthFlowStatus.unauthenticated);
-  }
-
-  void _startResendCountdown() {
-    _resendTimer?.cancel();
-    state = state.copyWith(resendSeconds: 60);
-    _resendTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (state.resendSeconds <= 1) {
-        timer.cancel();
-        state = state.copyWith(resendSeconds: 0);
-      } else {
-        state = state.copyWith(resendSeconds: state.resendSeconds - 1);
-      }
-    });
   }
 
   @override
   void dispose() {
     _authSub?.cancel();
-    _resendTimer?.cancel();
     super.dispose();
   }
 }
