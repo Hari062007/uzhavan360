@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/config/app_config.dart';
@@ -6,6 +7,7 @@ import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../services/voice/voice_service.dart';
 import '../../../shared/widgets/floating_voice_button.dart';
+import '../../../shared/widgets/profile_avatar_widget.dart';
 import '../../../shared/widgets/uzhavan_button.dart';
 import '../../../shared/widgets/uzhavan_card.dart';
 import '../../../shared/widgets/uzhavan_text_field.dart';
@@ -26,6 +28,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _ageController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
+  Uint8List? _avatarBytes;
 
   @override
   void dispose() {
@@ -53,6 +56,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           fullName: _nameController.text,
           age: parsedAge,
           phoneNumber: _phoneController.text,
+          avatarBytes: _avatarBytes,
         );
 
     if (ok && mounted) {
@@ -100,6 +104,28 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              Center(
+                child: Column(
+                  children: [
+                    ProfileAvatarWidget(
+                      previewBytes: _avatarBytes,
+                      radius: 46,
+                      editable: true,
+                      onImagePicked: (bytes) =>
+                          setState(() => _avatarBytes = bytes),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      context.tr('tap_to_add_photo'),
+                      style: const TextStyle(
+                        fontSize: 15,
+                        color: AppColors.textSecondaryGrey,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
               if (email.isNotEmpty) ...[
                 UzhavanCard(
                   child: Row(

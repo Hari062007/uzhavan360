@@ -19,16 +19,21 @@ import 'package:uzhavan360/features/location/application/location_controller.dar
 import 'package:uzhavan360/features/market/presentation/shared_market_prices_screen.dart';
 import 'package:uzhavan360/features/onboarding/presentation/main_dashboard_shell.dart';
 import 'package:uzhavan360/features/owner/presentation/job_applicants_screen.dart';
+import 'package:uzhavan360/features/trader/presentation/add_crop_price_screen.dart';
+import 'package:uzhavan360/features/trader/presentation/trader_dashboard.dart';
 import 'package:uzhavan360/features/auth/application/auth_controller.dart';
 import 'package:uzhavan360/data/repositories/auth_repository.dart';
 import 'package:uzhavan360/services/backend/backend_service.dart';
 import 'package:uzhavan360/services/database/local_storage_service.dart';
+import 'package:uzhavan360/shared/widgets/profile_avatar_widget.dart';
 
 class _InMemoryBackendService implements BackendService {
   final Map<String, List<Map<String, dynamic>>> tables = {
     'locations': [],
     'crop_prices': [],
     'price_history': [],
+    'trader_crops': [],
+    'trader_profiles': [],
     'jobs': [],
     'groups': [],
     'job_applications': [],
@@ -471,6 +476,93 @@ void main() {
       expect(find.text('தனி நபர் (0)'), findsOneWidget);
       expect(find.text('Suresh (5)'), findsOneWidget);
       expect(find.byIcon(Icons.call), findsNothing);
+    });
+
+    testWidgets('Trader setup crops show up as 1-tap icon cards in AddCropPriceScreen', (tester) async {
+      final repo = CropPriceRepository(backend);
+      await repo.addTradedCrop(
+        traderId: 'trader-1',
+        cropName: 'மஞ்சள்',
+        defaultUnit: CropUnit.quintal,
+        iconKey: 'spa',
+      );
+
+      const traderUser = AppUser(
+        id: 'trader-1',
+        fullName: 'செல்வம்',
+        age: 40,
+        phoneNumber: '+919876543210',
+        email: 'trader@gmail.com',
+        country: 'India',
+        state: 'Tamil Nadu',
+        district: 'Thoothukkudi',
+        taluk: 'Kovilpatti',
+        panchayat: 'Idaiseval',
+        roles: [UserRole.trader],
+        activeRole: UserRole.trader,
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            backendServiceProvider.overrideWithValue(backend),
+            authControllerProvider.overrideWith(
+              (ref) => _StubAuthController(
+                traderUser,
+                AuthRepository(backend),
+              ),
+            ),
+          ],
+          child: const Uzhavan360App(homeOverride: AddCropPriceScreen()),
+        ),
+      );
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      });
+      await tester.pumpAndSettle();
+
+      // Preset crop card appears for 1-tap selection
+      expect(find.text('மஞ்சள்'), findsOneWidget);
+      await tester.tap(find.text('மஞ்சள்'));
+      await tester.pumpAndSettle();
+
+      // Now price fields appear cleanly
+      expect(find.text('தரம் 1 விலை (₹)'), findsOneWidget);
+    });
+
+    testWidgets('TraderDashboard shows profile setup banner & ProfileAvatarWidget', (tester) async {
+      const traderUser = AppUser(
+        id: 'trader-1',
+        fullName: 'செல்வம்',
+        age: 40,
+        phoneNumber: '+919876543210',
+        country: 'India',
+        state: 'Tamil Nadu',
+        district: 'Thoothukkudi',
+        taluk: 'Kovilpatti',
+        panchayat: 'Idaiseval',
+        roles: [UserRole.trader],
+        activeRole: UserRole.trader,
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            backendServiceProvider.overrideWithValue(backend),
+            authControllerProvider.overrideWith(
+              (ref) => _StubAuthController(
+                traderUser,
+                AuthRepository(backend),
+              ),
+            ),
+          ],
+          child: const Uzhavan360App(homeOverride: TraderDashboard()),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('வியாபாரி சுயவிவரம் & பயிர்கள்'), findsOneWidget);
+      expect(find.byType(ProfileAvatarWidget), findsOneWidget);
     });
   });
 }

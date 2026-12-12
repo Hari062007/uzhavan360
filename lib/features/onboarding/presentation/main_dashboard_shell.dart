@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../domain/models/user_role.dart';
 import '../../../services/voice/voice_service.dart';
 import '../../../shared/widgets/floating_voice_button.dart';
+import '../../../shared/widgets/profile_avatar_widget.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../market/presentation/shared_market_prices_screen.dart';
 import '../../notifications/presentation/notifications_screen.dart';
@@ -117,6 +118,16 @@ class _MainDashboardShellState extends ConsumerState<MainDashboardShell> {
               );
             },
           ),
+          Padding(
+            padding: const EdgeInsets.only(right: 10, left: 4),
+            child: GestureDetector(
+              onTap: () => setState(() => _tabIndex = 3),
+              child: ProfileAvatarWidget(
+                avatarUrl: user?.avatarUrl,
+                radius: 18,
+              ),
+            ),
+          ),
         ],
       ),
       floatingActionButton: FloatingVoiceButton(
@@ -139,6 +150,17 @@ class _MainDashboardShellState extends ConsumerState<MainDashboardShell> {
                         child: SizedBox(
                           height: AppConfig.minTouchTargetSize,
                           child: ChoiceChip(
+                            avatar: Icon(
+                              switch (role) {
+                                UserRole.trader => Icons.storefront_rounded,
+                                UserRole.owner => Icons.agriculture_rounded,
+                                UserRole.worker => Icons.engineering_rounded,
+                              },
+                              size: 20,
+                              color: selected
+                                  ? AppColors.textOnPrimary
+                                  : AppColors.primaryGreen,
+                            ),
                             label: Text(
                               context.tr(role.translationKey),
                               overflow: TextOverflow.ellipsis,

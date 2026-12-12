@@ -9,6 +9,7 @@ import '../../../domain/models/crop_price.dart';
 import '../../../domain/models/location_node.dart';
 import '../../../services/voice/voice_service.dart';
 import '../../../shared/widgets/floating_voice_button.dart';
+import '../../../shared/widgets/profile_avatar_widget.dart';
 import '../../../shared/widgets/searchable_dropdown_field.dart';
 import '../../../shared/widgets/uzhavan_card.dart';
 import '../../../shared/widgets/uzhavan_empty_state.dart';
@@ -170,13 +171,10 @@ class _SharedMarketPricesScreenState
                                   setState(() => _selectedTraderId = entry.key),
                               child: Row(
                                 children: [
-                                  const CircleAvatar(
+                                  ProfileAvatarWidget(
+                                    avatarUrl: first.traderAvatarUrl,
                                     radius: 24,
-                                    backgroundColor: AppColors.primaryGreen,
-                                    child: Icon(
-                                      Icons.storefront,
-                                      color: AppColors.textOnPrimary,
-                                    ),
+                                    fallbackIcon: Icons.storefront_rounded,
                                   ),
                                   const SizedBox(width: 14),
                                   Expanded(

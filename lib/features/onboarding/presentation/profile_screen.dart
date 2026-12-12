@@ -4,6 +4,7 @@ import '../../../core/config/app_config.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../services/voice/voice_service.dart';
+import '../../../shared/widgets/profile_avatar_widget.dart';
 import '../../../shared/widgets/uzhavan_button.dart';
 import '../../../shared/widgets/uzhavan_card.dart';
 import '../../auth/application/auth_controller.dart';
@@ -38,14 +39,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               children: [
                 Row(
                   children: [
-                    const CircleAvatar(
-                      radius: 28,
-                      backgroundColor: AppColors.primaryGreen,
-                      child: Icon(
-                        Icons.person,
-                        color: AppColors.textOnPrimary,
-                        size: 32,
-                      ),
+                    ProfileAvatarWidget(
+                      avatarUrl: user?.avatarUrl,
+                      radius: 34,
+                      editable: true,
+                      onImagePicked: (bytes) async {
+                        await ref
+                            .read(authControllerProvider.notifier)
+                            .uploadAvatar(bytes);
+                      },
                     ),
                     const SizedBox(width: 14),
                     Expanded(

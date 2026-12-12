@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -8,7 +9,9 @@ import 'package:uzhavan360/data/repositories/auth_repository.dart';
 import 'package:uzhavan360/domain/models/user_role.dart';
 import 'package:uzhavan360/features/auth/application/auth_controller.dart';
 import 'package:uzhavan360/features/auth/presentation/login_screen.dart';
+import 'package:uzhavan360/features/onboarding/presentation/main_dashboard_shell.dart';
 import 'package:uzhavan360/features/onboarding/presentation/profile_setup_screen.dart';
+import 'package:uzhavan360/features/onboarding/presentation/splash_screen.dart';
 import 'package:uzhavan360/services/backend/supabase_backend_service.dart';
 import 'package:uzhavan360/services/connectivity/connectivity_service.dart';
 import 'package:uzhavan360/services/database/local_storage_service.dart';
@@ -18,8 +21,10 @@ class _FakeAuthGateway implements AuthGateway {
   bool googleEnabled = true;
   bool googleOAuthCalled = false;
   Map<String, dynamic>? savedUserRow;
+  List<UserRole> savedRoles = const [];
   String? fakeUserId = 'user-123';
   String? fakeUserEmail = 'farmer@gmail.com';
+  String? fakeAvatarUrl;
 
   @override
   bool get isReady => true;
@@ -45,10 +50,18 @@ class _FakeAuthGateway implements AuthGateway {
   Future<Map<String, dynamic>?> fetchUserRow(String userId) async => savedUserRow;
 
   @override
-  Future<List<UserRole>> fetchUserRoles(String userId) async => const [];
+  Future<List<UserRole>> fetchUserRoles(String userId) async => savedRoles;
 
   @override
-  Future<void> saveUserRoles(String userId, List<UserRole> roles) async {}
+  Future<void> saveUserRoles(String userId, List<UserRole> roles) async {
+    savedRoles = List<UserRole>.from(roles);
+  }
+
+  @override
+  Future<String?> uploadAvatarBytes(String userId, Uint8List bytes) async {
+    fakeAvatarUrl = 'https://example.com/avatars/$userId.jpg';
+    return fakeAvatarUrl;
+  }
 
   @override
   Future<Map<String, dynamic>> upsertUserRow(Map<String, dynamic> data) async {
@@ -184,6 +197,43 @@ void main() {
       expect(find.text('வயது'), findsOneWidget);
       expect(find.text('தொலைபேசி எண் (OTP இல்லை)'), findsOneWidget);
       expect(find.text('farmer@gmail.com'), findsOneWidget);
+      expect(find.text('சுயவிவரப் படம் வைக்க தட்டவும்'), findsOneWidget);
+    });
+
+    testWidgets('SplashScreen auto-routes straight to MainDashboardShell for returning user', (tester) async {
+      fakeGateway.savedUserRow = {
+        'id': 'user-123',
+        'email': 'farmer@gmail.com',
+        'full_name': 'முருகன்',
+        'age': 42,
+        'phone_number': '+919876543210',
+        'district': 'Thoothukkudi',
+        'taluk': 'Kovilpatti',
+        'panchayat': 'Idaiseval',
+        'preferred_language': 'ta',
+      };
+      fakeGateway.savedRoles = const [UserRole.trader];
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            authRepositoryProvider.overrideWithValue(authRepo),
+            authControllerProvider.overrideWith(
+              (ref) => AuthController(authRepo, listenToAuthChanges: false),
+            ),
+          ],
+          child: const Uzhavan360App(homeOverride: SplashScreen()),
+        ),
+      );
+
+      // SplashScreen waits 1500ms before navigating.
+      await tester.pump(const Duration(milliseconds: 1600));
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+      });
+      await tester.pumpAndSettle();
+
+      expect(find.byType(MainDashboardShell), findsOneWidget);
     });
   });
 }

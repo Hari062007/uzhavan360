@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/config/app_config.dart';
 import '../../core/config/supabase_config.dart';
@@ -37,11 +38,11 @@ abstract class AuthGateway {
   Future<List<UserRole>> fetchUserRoles(String userId);
   Future<void> saveUserRoles(String userId, List<UserRole> roles);
   Future<Map<String, dynamic>> upsertUserRow(Map<String, dynamic> data);
+  Future<String?> uploadAvatarBytes(String userId, Uint8List bytes);
   Future<void> signOut();
 }
 
 /// Production Supabase authentication gateway using Google OAuth only.
-/// No Phone OTP or Email Verification Code steps are required.
 class SupabaseAuthGateway implements AuthGateway {
   final BackendService _backend;
 
@@ -131,13 +132,23 @@ class SupabaseAuthGateway implements AuthGateway {
   }
 
   @override
+  Future<String?> uploadAvatarBytes(String userId, Uint8List bytes) async {
+    final path = '$userId/avatar_${DateTime.now().millisecondsSinceEpoch}.jpg';
+    return _backend.uploadFile(
+      bucket: 'avatars',
+      path: path,
+      bytes: bytes,
+      contentType: 'image/jpeg',
+    );
+  }
+
+  @override
   Future<void> signOut() async {
     await Supabase.instance.client.auth.signOut();
   }
 }
 
-/// Phase 2 Simple Google Sign-In & Profile Repository.
-/// No verification code or Phone OTP steps; phone number is collected in profile.
+/// Phase 2+ Simple Google Sign-In, Auto-Login Session, Avatar Upload & Profile Repository.
 class AuthRepository {
   final AuthGateway _gateway;
   final LocalStorageService _storage;
@@ -150,7 +161,7 @@ class AuthRepository {
         _storage = storage ?? LocalStorageService.instance;
 
   bool get isBackendReady => _gateway.isReady;
-  String? get currentUserId => _gateway.currentUserId;
+  String? get currentUserId => _gateway.currentUserId ?? _storage.getUserId();
   String? get currentUserEmail => _gateway.currentUserEmail ?? _storage.getEmail();
 
   Future<AuthOutcome?> _preFlightCheck() async {
@@ -234,6 +245,8 @@ class AuthRepository {
     final uid = _gateway.currentUserId;
     if (uid == null) return null;
 
+    await _storage.setUserId(uid);
+
     try {
       final row = await _gateway.fetchUserRow(uid);
       if (row == null) return null;
@@ -245,6 +258,9 @@ class AuthRepository {
         await _storage.setPhoneNumber(user.phoneNumber!);
       }
       if (user.email != null) await _storage.setEmail(user.email!);
+      if (user.avatarUrl != null && user.avatarUrl!.isNotEmpty) {
+        await _storage.setAvatarUrl(user.avatarUrl);
+      }
       await _storage.setProfileComplete(user.fullName.trim().isNotEmpty);
       await _storage.setUserLocation(
         country: user.country,
@@ -258,7 +274,125 @@ class AuthRepository {
       }
       return user;
     } catch (_) {
-      return null;
+      // Offline / transient network fallback using cached authenticated profile
+      return _storage.getCachedUser(uid);
+    }
+  }
+
+  Future<AuthOutcome> uploadProfileAvatar(Uint8List bytes) async {
+    final uid = _gateway.currentUserId;
+    if (uid == null) {
+      return const AuthOutcome(
+        success: false,
+        messageKey: 'auth_session_missing',
+      );
+    }
+
+    // Save locally immediately so avatar displays even offline
+    await _storage.setLocalAvatarBytes(bytes);
+
+    String? uploadedUrl;
+    try {
+      uploadedUrl = await _gateway.uploadAvatarBytes(uid, bytes);
+      if (uploadedUrl != null && uploadedUrl.isNotEmpty) {
+        await _storage.setAvatarUrl(uploadedUrl);
+        await _gateway.upsertUserRow({
+          'id': uid,
+          'full_name': _storage.getFullName() ?? '',
+          'avatar_url': uploadedUrl,
+          'updated_at': DateTime.now().toUtc().toIso8601String(),
+        });
+      }
+    } catch (_) {
+      // Keep local avatar safely if storage bucket or internet isn't ready yet
+    }
+
+    final refreshed = await loadCurrentProfile();
+    return AuthOutcome(
+      success: true,
+      user: refreshed?.copyWith(avatarUrl: uploadedUrl ?? refreshed.avatarUrl),
+    );
+  }
+
+  Future<AuthOutcome> saveProfile({
+    required String fullName,
+    required int age,
+    required String phoneNumber,
+    Uint8List? avatarBytes,
+  }) async {
+    final uid = _gateway.currentUserId;
+    if (uid == null) {
+      return const AuthOutcome(
+        success: false,
+        messageKey: 'auth_session_missing',
+      );
+    }
+
+    final cleanName = fullName.trim();
+    final cleanDigits = phoneNumber.replaceAll(RegExp(r'\D'), '');
+    if (cleanName.isEmpty) {
+      return const AuthOutcome(
+        success: false,
+        messageKey: 'name_invalid',
+      );
+    }
+    if (!Validators.isValidAge(age.toString())) {
+      return const AuthOutcome(
+        success: false,
+        messageKey: 'age_invalid',
+      );
+    }
+    if (!Validators.isValidIndianPhone(cleanDigits)) {
+      return const AuthOutcome(
+        success: false,
+        messageKey: 'phone_invalid',
+      );
+    }
+
+    final formattedPhone = '${AppConfig.defaultCountryCode}$cleanDigits';
+    final email = _gateway.currentUserEmail ?? _storage.getEmail() ?? '';
+
+    final failure = await _preFlightCheck();
+    if (failure != null) return failure;
+
+    String? avatarUrl = _storage.getAvatarUrl();
+    if (avatarBytes != null && avatarBytes.isNotEmpty) {
+      await _storage.setLocalAvatarBytes(avatarBytes);
+      try {
+        avatarUrl = await _gateway.uploadAvatarBytes(uid, avatarBytes);
+      } catch (_) {}
+    }
+
+    try {
+      final payload = {
+        'id': uid,
+        'full_name': cleanName,
+        'age': age,
+        'phone_number': formattedPhone,
+        'email': email,
+        if (avatarUrl != null && avatarUrl.isNotEmpty) 'avatar_url': avatarUrl,
+        'country': AppConfig.defaultCountryName,
+        'state': AppConfig.defaultStateName,
+        'preferred_language': _storage.getLanguageCode(),
+        'updated_at': DateTime.now().toUtc().toIso8601String(),
+      };
+
+      final savedRow = await _gateway.upsertUserRow(payload);
+      final roles = await _gateway.fetchUserRoles(uid);
+      final user = AppUser.fromJson(savedRow, roles: roles);
+
+      await _storage.setUserId(uid);
+      await _storage.setFullName(cleanName);
+      await _storage.setAge(age);
+      await _storage.setPhoneNumber(formattedPhone);
+      if (email.isNotEmpty) await _storage.setEmail(email);
+      if (avatarUrl != null) await _storage.setAvatarUrl(avatarUrl);
+      await _storage.setProfileComplete(true);
+      await _storage.setHasChosenLanguage(true);
+
+      return AuthOutcome(success: true, user: user);
+    } catch (e) {
+      return _mapError(e, fallbackKey: 'profile_save_failed');
     }
   }
 
@@ -298,75 +432,6 @@ class AuthRepository {
   UserRole? getSavedActiveRole() {
     final code = _storage.getActiveRoleCode();
     return code != null ? UserRole.fromCode(code) : null;
-  }
-
-  Future<AuthOutcome> saveProfile({
-    required String fullName,
-    required int age,
-    required String phoneNumber,
-  }) async {
-    final uid = _gateway.currentUserId;
-    if (uid == null) {
-      return const AuthOutcome(
-        success: false,
-        messageKey: 'auth_session_missing',
-      );
-    }
-
-    final cleanName = fullName.trim();
-    final cleanDigits = phoneNumber.replaceAll(RegExp(r'\D'), '');
-    if (cleanName.isEmpty) {
-      return const AuthOutcome(
-        success: false,
-        messageKey: 'name_invalid',
-      );
-    }
-    if (!Validators.isValidAge(age.toString())) {
-      return const AuthOutcome(
-        success: false,
-        messageKey: 'age_invalid',
-      );
-    }
-    if (!Validators.isValidIndianPhone(cleanDigits)) {
-      return const AuthOutcome(
-        success: false,
-        messageKey: 'phone_invalid',
-      );
-    }
-
-    final formattedPhone = '${AppConfig.defaultCountryCode}$cleanDigits';
-    final email = _gateway.currentUserEmail ?? _storage.getEmail() ?? '';
-
-    final failure = await _preFlightCheck();
-    if (failure != null) return failure;
-
-    try {
-      final payload = {
-        'id': uid,
-        'full_name': cleanName,
-        'age': age,
-        'phone_number': formattedPhone,
-        'email': email,
-        'country': AppConfig.defaultCountryName,
-        'state': AppConfig.defaultStateName,
-        'preferred_language': _storage.getLanguageCode(),
-        'updated_at': DateTime.now().toUtc().toIso8601String(),
-      };
-
-      final savedRow = await _gateway.upsertUserRow(payload);
-      final roles = await _gateway.fetchUserRoles(uid);
-      final user = AppUser.fromJson(savedRow, roles: roles);
-
-      await _storage.setFullName(cleanName);
-      await _storage.setAge(age);
-      await _storage.setPhoneNumber(formattedPhone);
-      if (email.isNotEmpty) await _storage.setEmail(email);
-      await _storage.setProfileComplete(true);
-
-      return AuthOutcome(success: true, user: user);
-    } catch (e) {
-      return _mapError(e, fallbackKey: 'profile_save_failed');
-    }
   }
 
   Future<void> signOut() async {

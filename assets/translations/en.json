@@ -169,5 +169,19 @@
   "group_size_invalid": "Please enter a valid worker count.",
   "group_size_min_two": "Group applications require at least 2 workers.",
   "vacancy_exceeded_error": "Group size exceeds remaining job vacancies.",
-  "availability_saved_success": "Your availability has been posted!"
+  "availability_saved_success": "Your availability has been posted!",
+  "choose_from_gallery": "Choose from Gallery",
+  "take_photo": "Take Photo",
+  "tap_to_add_photo": "Tap to add profile picture",
+  "trader_setup_title": "Trader Profile & My Crops",
+  "trader_setup_voice": "Set your profile photo, shop name, and the crops you trade daily.",
+  "trader_setup_banner_sub": "Set photo & your traded crops once for 1-tap daily prices",
+  "trader_shop_label": "Shop / Business Name",
+  "trader_shop_hint": "Enter your shop name",
+  "trader_profile_saved": "Trader profile saved!",
+  "trader_my_crops_heading": "Crops I Trade",
+  "pick_crop_icon": "Pick Crop Icon",
+  "add_crop_btn": "Add Crop",
+  "select_traded_crop_daily": "Tap a crop to update today's price",
+  "enter_other_crop_btn": "Enter Another Crop"
 }

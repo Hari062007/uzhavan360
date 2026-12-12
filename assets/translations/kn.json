@@ -169,5 +169,19 @@
   "group_size_invalid": "ಸರಿಯಾದ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ.",
   "group_size_min_two": "ಗುಂಪು ಅರ್ಜಿಗೆ ಕನಿಷ್ಠ 2 ಕಾರ್ಮಿಕರು ಬೇಕು.",
   "vacancy_exceeded_error": "ಗುಂಪಿನ ಗಾತ್ರವು ಉಳಿದ ಖಾಲಿ ಸ್ಥಾನಗಳಿಗಿಂತ ಹೆಚ್ಚಿದೆ.",
-  "availability_saved_success": "ನಿಮ್ಮ ಲಭ್ಯತೆಯನ್ನು ದಾಖಲಿಸಲಾಗಿದೆ!"
+  "availability_saved_success": "ನಿಮ್ಮ ಲಭ್ಯತೆಯನ್ನು ದಾಖಲಿಸಲಾಗಿದೆ!",
+  "choose_from_gallery": "ಗ್ಯಾಲರಿಯಿಂದ ಆಯ್ಕೆಮಾಡಿ",
+  "take_photo": "ಫೋಟೋ ತೆಗೆಯಿರಿ",
+  "tap_to_add_photo": "ಪ್ರೊಫೈಲ್ ಚಿತ್ರಕ್ಕಾಗಿ ಒತ್ತಿರಿ",
+  "trader_setup_title": "ವ್ಯಾಪಾರಿ ಪ್ರೊಫೈಲ್ ಮತ್ತು ಬೆಳೆಗಳು",
+  "trader_setup_voice": "ನಿಮ್ಮ ಫೋಟೋ, ಅಂಗಡಿ ಹೆಸರು ಮತ್ತು ನೀವು ವ್ಯಾಪಾರ ಮಾಡುವ ಬೆಳೆಗಳನ್ನು ಸೇರಿಸಿ.",
+  "trader_setup_banner_sub": "ದೈನಂದಿನ ಬೆಲೆಯನ್ನು ತ್ವರಿತವಾಗಿ ನಮೂದಿಸಲು ನಿಮ್ಮ ಬೆಳೆಗಳನ್ನು ಹೊಂದಿಸಿ",
+  "trader_shop_label": "ಅಂಗಡಿ / ವ್ಯಾಪಾರದ ಹೆಸರು",
+  "trader_shop_hint": "ಅಂಗಡಿ ಹೆಸರನ್ನು ನಮೂದಿಸಿ",
+  "trader_profile_saved": "ವ್ಯಾಪಾರಿ ಪ್ರೊಫೈಲ್ ಉಳಿಸಲಾಗಿದೆ!",
+  "trader_my_crops_heading": "ನಾನು ವ್ಯಾಪಾರ ಮಾಡುವ ಬೆಳೆಗಳು",
+  "pick_crop_icon": "ಬೆಳೆ ಐಕಾನ್ ಆಯ್ಕೆಮಾಡಿ",
+  "add_crop_btn": "ಬೆಳೆ ಸೇರಿಸಿ",
+  "select_traded_crop_daily": "ಇಂದಿನ ಬೆಲೆ ಹಾಕಲು ಬೆಳೆಯನ್ನು ಒತ್ತಿರಿ",
+  "enter_other_crop_btn": "ಇನ್ನೊಂದು ಬೆಳೆ ನಮೂದಿಸಿ"
 }

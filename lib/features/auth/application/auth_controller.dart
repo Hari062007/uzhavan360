@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/di/app_providers.dart';
@@ -71,14 +72,14 @@ class AuthController extends StateNotifier<AuthState> {
     } catch (_) {}
   }
 
-  Future<void> refreshSession() async {
+  Future<AuthFlowStatus> refreshSession() async {
     final uid = _repo.currentUserId;
     if (uid == null) {
       state = state.copyWith(
         status: AuthFlowStatus.unauthenticated,
         clearError: true,
       );
-      return;
+      return AuthFlowStatus.unauthenticated;
     }
 
     var profile = await _repo.loadCurrentProfile();
@@ -87,7 +88,7 @@ class AuthController extends StateNotifier<AuthState> {
         status: AuthFlowStatus.needsProfile,
         clearError: true,
       );
-      return;
+      return AuthFlowStatus.needsProfile;
     }
 
     if (profile.panchayat.trim().isEmpty || profile.taluk.trim().isEmpty) {
@@ -96,7 +97,7 @@ class AuthController extends StateNotifier<AuthState> {
         currentUser: profile,
         clearError: true,
       );
-      return;
+      return AuthFlowStatus.needsLocation;
     }
 
     if (profile.roles.isEmpty) {
@@ -105,7 +106,7 @@ class AuthController extends StateNotifier<AuthState> {
         currentUser: profile,
         clearError: true,
       );
-      return;
+      return AuthFlowStatus.needsRoles;
     }
 
     final savedRole = _repo.getSavedActiveRole();
@@ -118,6 +119,7 @@ class AuthController extends StateNotifier<AuthState> {
       currentUser: profile,
       clearError: true,
     );
+    return AuthFlowStatus.authenticated;
   }
 
   Future<bool> signInWithGoogle() async {
@@ -135,16 +137,28 @@ class AuthController extends StateNotifier<AuthState> {
     return true;
   }
 
+  Future<bool> uploadAvatar(Uint8List bytes) async {
+    state = state.copyWith(isLoading: true, clearError: true);
+    final outcome = await _repo.uploadProfileAvatar(bytes);
+    state = state.copyWith(
+      isLoading: false,
+      currentUser: outcome.user ?? state.currentUser,
+    );
+    return outcome.success;
+  }
+
   Future<bool> saveProfile({
     required String fullName,
     required int age,
     required String phoneNumber,
+    Uint8List? avatarBytes,
   }) async {
     state = state.copyWith(isLoading: true, clearError: true);
     final outcome = await _repo.saveProfile(
       fullName: fullName,
       age: age,
       phoneNumber: phoneNumber,
+      avatarBytes: avatarBytes,
     );
 
     if (outcome.success) {

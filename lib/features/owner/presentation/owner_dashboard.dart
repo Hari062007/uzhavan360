@@ -9,7 +9,7 @@ import 'create_job_post_screen.dart';
 import 'free_workers_board_screen.dart';
 import 'my_jobs_screen.dart';
 
-/// Land Owner Dashboard (Strictly 4 primary cards per Section 3 & 7).
+/// Modern Icon-Based Land Owner Dashboard (Strictly 4 primary cards).
 class OwnerDashboard extends ConsumerWidget {
   const OwnerDashboard({super.key});
 
@@ -28,12 +28,12 @@ class OwnerDashboard extends ConsumerWidget {
       ),
       (
         title: context.tr('owner_my_jobs'),
-        icon: Icons.work_history_outlined,
+        icon: Icons.work_history_rounded,
         screen: const MyJobsScreen(),
       ),
       (
         title: context.tr('owner_free_workers'),
-        icon: Icons.groups_outlined,
+        icon: Icons.groups_rounded,
         screen: const FreeWorkersBoardScreen(),
       ),
     ];
@@ -56,8 +56,15 @@ class OwnerDashboard extends ConsumerWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(item.icon, size: 48, color: AppColors.iconGreen),
-              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: const BoxDecoration(
+                  color: AppColors.backgroundWhite,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(item.icon, size: 36, color: AppColors.primaryGreen),
+              ),
+              const SizedBox(height: 12),
               Text(
                 item.title,
                 textAlign: TextAlign.center,

@@ -19,8 +19,8 @@ android {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.uzhavan360.uzhavan360"
         // You can update the following values to match your application needs.
-        // Minimum SDK 23 required for Supabase, Firebase Cloud Messaging, and Speech-to-Text.
-        minSdk = maxOf(flutter.minSdkVersion, 23)
+        // Minimum SDK 24 required for image_picker, Supabase, FCM, and Speech-to-Text.
+        minSdk = maxOf(flutter.minSdkVersion, 24)
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
         // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)

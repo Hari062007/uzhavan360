@@ -9,7 +9,7 @@ import 'im_free_screen.dart';
 import 'job_opportunities_screen.dart';
 import 'my_applications_screen.dart';
 
-/// Worker Dashboard (Strictly 4 primary cards per Section 3 & 8).
+/// Modern Icon-Based Worker Dashboard (Strictly 4 primary cards).
 class WorkerDashboard extends ConsumerWidget {
   const WorkerDashboard({super.key});
 
@@ -23,7 +23,7 @@ class WorkerDashboard extends ConsumerWidget {
       ),
       (
         title: context.tr('worker_job_opportunities'),
-        icon: Icons.work_outline_rounded,
+        icon: Icons.work_rounded,
         screen: const JobOpportunitiesScreen(),
       ),
       (
@@ -33,7 +33,7 @@ class WorkerDashboard extends ConsumerWidget {
       ),
       (
         title: context.tr('worker_my_applications'),
-        icon: Icons.assignment_turned_in_outlined,
+        icon: Icons.assignment_turned_in_rounded,
         screen: const MyApplicationsScreen(),
       ),
     ];
@@ -56,8 +56,15 @@ class WorkerDashboard extends ConsumerWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(item.icon, size: 48, color: AppColors.iconGreen),
-              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: const BoxDecoration(
+                  color: AppColors.backgroundWhite,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(item.icon, size: 36, color: AppColors.primaryGreen),
+              ),
+              const SizedBox(height: 12),
               Text(
                 item.title,
                 textAlign: TextAlign.center,

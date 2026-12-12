@@ -169,5 +169,19 @@
   "group_size_invalid": "सही संख्या दर्ज करें।",
   "group_size_min_two": "समूह के लिए कम से कम 2 श्रमिक आवश्यक हैं।",
   "vacancy_exceeded_error": "समूह की संख्या शेष रिक्तियों से अधिक है।",
-  "availability_saved_success": "आपकी उपलब्धता दर्ज हो गई!"
+  "availability_saved_success": "आपकी उपलब्धता दर्ज हो गई!",
+  "choose_from_gallery": "गैलरी से चुनें",
+  "take_photo": "फोटो लें",
+  "tap_to_add_photo": "प्रोफ़ाइल फ़ोटो जोड़ने के लिए टैप करें",
+  "trader_setup_title": "व्यापारी प्रोफ़ाइल और फ़सलें",
+  "trader_setup_voice": "अपनी फ़ोटो, दुकान का नाम और आप जिन फ़सलों का व्यापार करते हैं उन्हें जोड़ें।",
+  "trader_setup_banner_sub": "दैनिक भाव जल्दी डालने के लिए अपनी फ़सलें एक बार सेट करें",
+  "trader_shop_label": "दुकान / व्यवसाय का नाम",
+  "trader_shop_hint": "दुकान का नाम दर्ज करें",
+  "trader_profile_saved": "व्यापारी प्रोफ़ाइल सहेजी गई!",
+  "trader_my_crops_heading": "मेरी व्यापार फ़सलें",
+  "pick_crop_icon": "फ़सल आइकन चुनें",
+  "add_crop_btn": "फ़सल जोड़ें",
+  "select_traded_crop_daily": "आज का भाव डालने के लिए फ़सल पर टैप करें",
+  "enter_other_crop_btn": "अन्य फ़सल दर्ज करें"
 }

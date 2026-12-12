@@ -5,6 +5,7 @@ import '../../../core/localization/app_localizations.dart';
 import '../../../core/localization/locale_provider.dart';
 import '../../../core/localization/supported_languages.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../services/database/local_storage_service.dart';
 import '../../../services/voice/voice_service.dart';
 import '../../../shared/widgets/floating_voice_button.dart';
 import '../../../shared/widgets/uzhavan_button.dart';
@@ -115,7 +116,9 @@ class LanguageSelectionScreen extends ConsumerWidget {
               UzhavanButton(
                 label: context.tr('continue_btn'),
                 icon: Icons.arrow_forward_rounded,
-                onPressed: () {
+                onPressed: () async {
+                  await LocalStorageService.instance.setHasChosenLanguage(true);
+                  if (!context.mounted) return;
                   final authStatus = ref.read(authControllerProvider).status;
                   Widget nextScreen;
                   switch (authStatus) {

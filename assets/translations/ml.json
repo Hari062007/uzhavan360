@@ -169,5 +169,19 @@
   "group_size_invalid": "ശരിയായ എണ്ണം നൽകുക.",
   "group_size_min_two": "ഗ്രൂപ്പ് അപേക്ഷയ്ക്ക് കുറഞ്ഞത് 2 പേർ വേണം.",
   "vacancy_exceeded_error": "ബാക്കിയുള്ള ഒഴിവുകളേക്കാൾ കൂടുതലാണ് ഗ്രൂപ്പ് എണ്ണം.",
-  "availability_saved_success": "നിങ്ങളുടെ ലഭ്യത രേഖപ്പെടുത്തി!"
+  "availability_saved_success": "നിങ്ങളുടെ ലഭ്യത രേഖപ്പെടുത്തി!",
+  "choose_from_gallery": "ഗാലറിയിൽ നിന്ന് തിരഞ്ഞെടുക്കുക",
+  "take_photo": "ഫോട്ടോ എടുക്കുക",
+  "tap_to_add_photo": "പ്രൊഫൈൽ ചിത്രത്തിനായി ടാപ്പ് ചെയ്യുക",
+  "trader_setup_title": "വ്യാപാരി പ്രൊഫൈലും വിളകളും",
+  "trader_setup_voice": "നിങ്ങളുടെ ഫോട്ടോയും കടയുടെ പേരും വ്യാപാരം ചെയ്യുന്ന വിളകളും ചേർക്കുക.",
+  "trader_setup_banner_sub": "ദിവസേനയുള്ള വില വേഗത്തിൽ നൽകാൻ വിളകൾ ഒരിക്കൽ ക്രമീകരിക്കുക",
+  "trader_shop_label": "കട / വ്യാപാര നാമം",
+  "trader_shop_hint": "കടയുടെ പേര് നൽകുക",
+  "trader_profile_saved": "വ്യാപാരി പ്രൊഫൈൽ സേവ് ചെയ്തു!",
+  "trader_my_crops_heading": "ഞാൻ വ്യാപാരം ചെയ്യുന്ന വിളകൾ",
+  "pick_crop_icon": "വിളയുടെ ഐക്കൺ തിരഞ്ഞെടുക്കുക",
+  "add_crop_btn": "വിള ചേർക്കുക",
+  "select_traded_crop_daily": "ഇന്നത്തെ വില നൽകാൻ വിളയിൽ ടാപ്പ് ചെയ്യുക",
+  "enter_other_crop_btn": "മറ്റൊരു വിള നൽകുക"
 }

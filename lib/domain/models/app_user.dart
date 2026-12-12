@@ -7,6 +7,7 @@ class AppUser {
   final int? age;
   final String? phoneNumber;
   final String? email;
+  final String? avatarUrl;
   final String country;
   final String state;
   final String district;
@@ -24,6 +25,7 @@ class AppUser {
     this.age,
     this.phoneNumber,
     this.email,
+    this.avatarUrl,
     required this.country,
     required this.state,
     required this.district,
@@ -38,7 +40,9 @@ class AppUser {
 
   factory AppUser.fromJson(Map<String, dynamic> json, {List<UserRole>? roles}) {
     final parsedRoles = roles ??
-        ((json['roles'] as List?)?.map((e) => UserRole.fromCode(e.toString())).toList() ??
+        ((json['roles'] as List?)
+                ?.map((e) => UserRole.fromCode(e.toString()))
+                .toList() ??
             const <UserRole>[]);
 
     return AppUser(
@@ -47,6 +51,7 @@ class AppUser {
       age: json['age'] as int?,
       phoneNumber: json['phone_number'] as String?,
       email: json['email'] as String?,
+      avatarUrl: json['avatar_url'] as String?,
       country: (json['country'] as String?) ?? '',
       state: (json['state'] as String?) ?? '',
       district: (json['district'] as String?) ?? '',
@@ -71,6 +76,7 @@ class AppUser {
       'age': age,
       'phone_number': phoneNumber,
       'email': email,
+      'avatar_url': avatarUrl,
       'country': country,
       'state': state,
       'district': district,
@@ -85,6 +91,7 @@ class AppUser {
     int? age,
     String? phoneNumber,
     String? email,
+    String? avatarUrl,
     String? country,
     String? state,
     String? district,
@@ -100,6 +107,7 @@ class AppUser {
       age: age ?? this.age,
       phoneNumber: phoneNumber ?? this.phoneNumber,
       email: email ?? this.email,
+      avatarUrl: avatarUrl ?? this.avatarUrl,
       country: country ?? this.country,
       state: state ?? this.state,
       district: district ?? this.district,

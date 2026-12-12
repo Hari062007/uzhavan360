@@ -169,5 +169,19 @@
   "group_size_invalid": "సరైన సంఖ్యను నమోదు చేయండి.",
   "group_size_min_two": "బృందంలో కనీసం 2 వ్యక్తులు ఉండాలి.",
   "vacancy_exceeded_error": "మిగిలిన ఖాళీల కంటే బృంద సంఖ్య ఎక్కువగా ఉంది.",
-  "availability_saved_success": "మీ ఖాళీ సమయం నమోదు చేయబడింది!"
+  "availability_saved_success": "మీ ఖాళీ సమయం నమోదు చేయబడింది!",
+  "choose_from_gallery": "గ్యాలరీ నుండి ఎంచుకోండి",
+  "take_photo": "ఫోటో తీయండి",
+  "tap_to_add_photo": "ప్రొఫైల్ ఫోటో కోసం నొక్కండి",
+  "trader_setup_title": "వ్యాపారి ప్రొఫైల్ & పంటలు",
+  "trader_setup_voice": "మీ ఫోటో, దుకాణం పేరు మరియు మీరు వ్యాపారం చేసే పంటలను జోడించండి.",
+  "trader_setup_banner_sub": "రోజువారీ ధరలను సులభంగా జోడించడానికి మీ పంటలను ముందుగా సెట్ చేయండి",
+  "trader_shop_label": "దుకాణం / వ్యాపార పేరు",
+  "trader_shop_hint": "దుకాణం పేరు నమోదు చేయండి",
+  "trader_profile_saved": "వ్యాపారి ప్రొఫైల్ సేవ్ చేయబడింది!",
+  "trader_my_crops_heading": "నేను వ్యాపారం చేసే పంటలు",
+  "pick_crop_icon": "పంట చిహ్నాన్ని ఎంచుకోండి",
+  "add_crop_btn": "పంటను జోడించు",
+  "select_traded_crop_daily": "నేటి ధరను జోడించడానికి పంటను నొక్కండి",
+  "enter_other_crop_btn": "మరొక పంటను నమోదు చేయండి"
 }

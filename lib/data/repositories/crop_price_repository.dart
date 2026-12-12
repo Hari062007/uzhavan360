@@ -2,7 +2,7 @@ import '../../domain/models/crop_price.dart';
 import '../../services/backend/backend_service.dart';
 import '../../services/database/local_storage_service.dart';
 
-/// Shared database-driven Crop Price Repository (Sections 6, 7, 8, 9).
+/// Shared database-driven Crop Price & Trader Crops Repository (Sections 6, 7, 8, 9).
 /// Contains ZERO inbuilt or sample crop names or crop prices.
 /// Only registered Traders can write; Owners and Workers read the exact same records.
 class CropPriceRepository {
@@ -13,6 +13,103 @@ class CropPriceRepository {
     this._backend, {
     LocalStorageService? storage,
   }) : _storage = storage ?? LocalStorageService.instance;
+
+  /// Fetches the specific crops configured by this Trader in their Trader Profile.
+  Future<List<TraderCrop>> fetchMyTradedCrops(String traderId) async {
+    final cacheKey = 'trader_crops_$traderId';
+    if (_backend.isConfigured && _backend.isInitialized) {
+      try {
+        final rows = await _backend.fetchTable(
+          'trader_crops',
+          equalsFilters: {'trader_id': traderId},
+          orderBy: 'created_at',
+          ascending: true,
+        );
+        final list = rows.map(TraderCrop.fromJson).toList();
+        await _storage.putCache(cacheKey, list.map((e) => e.toJson()).toList());
+        return list;
+      } catch (_) {}
+    }
+
+    final cached = _storage.getCache(cacheKey);
+    if (cached is List) {
+      return cached
+          .whereType<Map>()
+          .map((m) => TraderCrop.fromJson(Map<String, dynamic>.from(m)))
+          .toList();
+    }
+    return const [];
+  }
+
+  Future<TraderCrop> addTradedCrop({
+    required String traderId,
+    required String cropName,
+    required CropUnit defaultUnit,
+    String iconKey = 'eco',
+  }) async {
+    final saved = await _backend.insertRow('trader_crops', {
+      'trader_id': traderId,
+      'crop_name': cropName.trim(),
+      'default_unit': defaultUnit.code,
+      'icon_key': iconKey,
+    });
+    return TraderCrop.fromJson(saved);
+  }
+
+  Future<void> deleteTradedCrop(String cropId) async {
+    await _backend.deleteRow(
+      'trader_crops',
+      idColumn: 'id',
+      idValue: cropId,
+    );
+  }
+
+  Future<void> saveTraderShopProfile({
+    required String userId,
+    required String shopName,
+    required String district,
+    required String taluk,
+    required String panchayat,
+  }) async {
+    final existing = await _backend.fetchSingle(
+      'trader_profiles',
+      column: 'user_id',
+      value: userId,
+    );
+    final payload = {
+      'user_id': userId,
+      'shop_name': shopName.trim(),
+      'district': district,
+      'taluk': taluk,
+      'panchayat': panchayat,
+      'is_active': true,
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    };
+    if (existing != null) {
+      await _backend.updateRow(
+        'trader_profiles',
+        idColumn: 'user_id',
+        idValue: userId,
+        data: payload,
+      );
+    } else {
+      await _backend.insertRow('trader_profiles', payload);
+    }
+  }
+
+  Future<String?> fetchTraderShopName(String traderId) async {
+    if (!_backend.isConfigured || !_backend.isInitialized) return null;
+    try {
+      final row = await _backend.fetchSingle(
+        'trader_profiles',
+        column: 'user_id',
+        value: traderId,
+      );
+      return row?['shop_name'] as String?;
+    } catch (_) {
+      return null;
+    }
+  }
 
   Future<List<CropPrice>> fetchTraderPrices({
     String? taluk,
@@ -54,9 +151,7 @@ class CropPriceRepository {
     required String excludeTraderId,
   }) async {
     final allInTaluk = await fetchTraderPrices(taluk: taluk);
-    return allInTaluk
-        .where((p) => p.traderId != excludeTraderId)
-        .toList();
+    return allInTaluk.where((p) => p.traderId != excludeTraderId).toList();
   }
 
   /// Returns crop name suggestions ONLY from actual entries submitted by registered users.
@@ -111,6 +206,7 @@ class CropPriceRepository {
     String? existingId,
     required String traderId,
     required String traderName,
+    String? traderAvatarUrl,
     required String cropName,
     required CropUnit unit,
     required double quality1Price,
@@ -124,6 +220,8 @@ class CropPriceRepository {
     final payload = {
       'trader_id': traderId,
       'trader_name': traderName,
+      if (traderAvatarUrl != null && traderAvatarUrl.isNotEmpty)
+        'trader_avatar_url': traderAvatarUrl,
       'crop_name': cropName.trim(),
       'unit': unit.code,
       'quality_1_price': quality1Price,
@@ -149,7 +247,6 @@ class CropPriceRepository {
 
     final savedPrice = CropPrice.fromJson(savedRow);
 
-    // Record historical snapshot in price_history
     await _backend.insertRow('price_history', {
       'crop_price_id': savedPrice.id,
       'trader_id': traderId,
